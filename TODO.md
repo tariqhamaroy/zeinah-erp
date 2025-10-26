@@ -296,3 +296,31 @@
 - [x] Tier-based navigation sidebar now shows on all client pages
 - [ ] Test with different subscription tiers to confirm features show/hide correctly
 
+
+
+
+## CRITICAL BUGS - Financial Reports Not Working Correctly
+- [x] Trial Balance - Verify it's matching correctly - WORKING
+- [x] Income Statement - NOT showing expenses - FIXED (debit vs credit balance calculation)
+- [x] Balance Sheet - NOT tallying - FIXED (proper credit balance for liabilities/equity)
+- [x] Cash Flow Statement - Showing ZERO amounts - FIXED (filter by accountType/name)
+- [x] Equity Statement - BLANK/empty - WORKING (shows equity accounts with opening/changes/closing)
+- [x] Fix report calculations to properly include opening balances + transactions
+- [x] Fixed debit/credit balance logic for all account types
+- [ ] Test with real imported chart of accounts data
+
+## CRITICAL - Professional IFRS Report Layout
+- [ ] Design professional print CSS for all financial reports
+- [ ] Add company header with logo and details
+- [ ] Format according to IFRS standards
+- [ ] Add proper sections and subtotals
+- [ ] Add page numbers and date/time
+- [ ] Ensure proper page breaks
+
+## CRITICAL - Modern Client Portal Design
+- [ ] Redesign client portal with modern gradient backgrounds
+- [ ] Add glassmorphism effects like admin portal
+- [ ] Improve navigation and layout
+- [ ] Add smooth animations and transitions
+- [ ] Make UI more attractive and professional
+

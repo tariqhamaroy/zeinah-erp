@@ -80,7 +80,7 @@ export const reportsRouter = router({
         .from(chartOfAccounts)
         .where(eq(chartOfAccounts.companyId, companyId));
 
-      const getAccountBalance = async (accountId: number) => {
+      const getAccountBalance = async (accountId: number, category: string) => {
         // Get account opening balances
         const account = accountsList.find(a => a.id === accountId);
         const openingDebit = Number(account?.openingDebit || 0);
@@ -106,7 +106,12 @@ export const reportsRouter = router({
         const totalCredit = openingCredit + transactionCredit;
         const totalDebit = openingDebit + transactionDebit;
         
-        return (totalCredit - totalDebit) / 100; // Revenue/Income is credit balance
+        // Revenue has credit balance, Expenses/COGS have debit balance
+        if (category === 'revenue') {
+          return (totalCredit - totalDebit) / 100;
+        } else {
+          return (totalDebit - totalCredit) / 100;
+        }
       };
 
       const revenue = await Promise.all(
@@ -115,7 +120,7 @@ export const reportsRouter = router({
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
-            amount: await getAccountBalance(acc.id),
+            amount: await getAccountBalance(acc.id, 'revenue'),
           }))
       );
 
@@ -125,7 +130,7 @@ export const reportsRouter = router({
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
-            amount: await getAccountBalance(acc.id),
+            amount: await getAccountBalance(acc.id, 'cost_of_sales'),
           }))
       );
 
@@ -135,7 +140,7 @@ export const reportsRouter = router({
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
-            amount: await getAccountBalance(acc.id),
+            amount: await getAccountBalance(acc.id, 'expense'),
           }))
       );
 
@@ -173,7 +178,7 @@ export const reportsRouter = router({
         .from(chartOfAccounts)
         .where(eq(chartOfAccounts.companyId, companyId));
 
-      const getAccountBalance = async (accountId: number) => {
+      const getAccountBalance = async (accountId: number, category: string) => {
         // Get account opening balances
         const account = accountsList.find(a => a.id === accountId);
         const openingDebit = Number(account?.openingDebit || 0);
@@ -198,7 +203,12 @@ export const reportsRouter = router({
         const totalDebit = openingDebit + transactionDebit;
         const totalCredit = openingCredit + transactionCredit;
         
-        return (totalDebit - totalCredit) / 100; // Assets/Expenses are debit balance
+        // Assets have debit balance, Liabilities/Equity have credit balance
+        if (category === 'asset') {
+          return (totalDebit - totalCredit) / 100;
+        } else {
+          return (totalCredit - totalDebit) / 100;
+        }
       };
 
       const assets = await Promise.all(
@@ -207,7 +217,7 @@ export const reportsRouter = router({
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
-            amount: await getAccountBalance(acc.id),
+            amount: await getAccountBalance(acc.id, 'asset'),
           }))
       );
 
@@ -217,7 +227,7 @@ export const reportsRouter = router({
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
-            amount: Math.abs(await getAccountBalance(acc.id)),
+            amount: await getAccountBalance(acc.id, 'liability'),
           }))
       );
 
@@ -227,7 +237,7 @@ export const reportsRouter = router({
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
-            amount: Math.abs(await getAccountBalance(acc.id)),
+            amount: await getAccountBalance(acc.id, 'equity'),
           }))
       );
 
@@ -330,10 +340,12 @@ export const reportsRouter = router({
         .from(chartOfAccounts)
         .where(eq(chartOfAccounts.companyId, companyId));
 
-      // Get cash accounts (Banks and Cash category)
+      // Get cash accounts (Banks and Cash from accountType)
       const cashAccounts = accountsList.filter(acc => 
-        acc.category?.toLowerCase().includes('cash') || 
-        acc.category?.toLowerCase().includes('bank')
+        acc.accountType?.toLowerCase().includes('cash') || 
+        acc.accountType?.toLowerCase().includes('bank') ||
+        acc.name?.toLowerCase().includes('cash') ||
+        acc.name?.toLowerCase().includes('bank')
       );
 
       // Calculate cash flow for each cash account
