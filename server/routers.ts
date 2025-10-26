@@ -6,6 +6,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import * as db from "./db";
 import { salesInvoiceRouter, cashReceiptRouter, cashPaymentRouter } from "./transactionRouters";
+import { reportsRouter } from "./reportsRouter";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -524,6 +525,9 @@ export const appRouter = router({
 
   // Cash Payments
   cashPayment: cashPaymentRouter,
+
+  // Financial Reports
+  reports: reportsRouter,
 
 });
 
