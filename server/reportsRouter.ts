@@ -37,13 +37,18 @@ export const reportsRouter = router({
               )
             );
 
-          const debit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.debit), 0);
-          const credit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.credit), 0);
+          // Calculate transaction balances from journal entries
+          const transactionDebit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.debit), 0);
+          const transactionCredit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.credit), 0);
+
+          // Add opening balances from chart of accounts
+          const totalDebit = (Number(account.openingDebit) + transactionDebit) / 100;
+          const totalCredit = (Number(account.openingCredit) + transactionCredit) / 100;
 
           return {
             ...account,
-            debit: debit / 100,
-            credit: credit / 100,
+            debit: totalDebit,
+            credit: totalCredit,
           };
         })
       );
@@ -76,6 +81,12 @@ export const reportsRouter = router({
         .where(eq(chartOfAccounts.companyId, companyId));
 
       const getAccountBalance = async (accountId: number) => {
+        // Get account opening balances
+        const account = accountsList.find(a => a.id === accountId);
+        const openingDebit = Number(account?.openingDebit || 0);
+        const openingCredit = Number(account?.openingCredit || 0);
+
+        // Get transaction balances
         const lines = await db
           .select()
           .from(journalEntryLines)
@@ -88,9 +99,14 @@ export const reportsRouter = router({
             )
           );
 
-        const debit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.debit), 0);
-        const credit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.credit), 0);
-        return (credit - debit) / 100; // Revenue/Income is credit balance
+        const transactionDebit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.debit), 0);
+        const transactionCredit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.credit), 0);
+        
+        // Total = opening + transactions
+        const totalCredit = openingCredit + transactionCredit;
+        const totalDebit = openingDebit + transactionDebit;
+        
+        return (totalCredit - totalDebit) / 100; // Revenue/Income is credit balance
       };
 
       const revenue = await Promise.all(
@@ -158,6 +174,12 @@ export const reportsRouter = router({
         .where(eq(chartOfAccounts.companyId, companyId));
 
       const getAccountBalance = async (accountId: number) => {
+        // Get account opening balances
+        const account = accountsList.find(a => a.id === accountId);
+        const openingDebit = Number(account?.openingDebit || 0);
+        const openingCredit = Number(account?.openingCredit || 0);
+
+        // Get transaction balances
         const lines = await db
           .select()
           .from(journalEntryLines)
@@ -169,9 +191,14 @@ export const reportsRouter = router({
             )
           );
 
-        const debit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.debit), 0);
-        const credit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.credit), 0);
-        return (debit - credit) / 100; // Assets/Expenses are debit balance
+        const transactionDebit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.debit), 0);
+        const transactionCredit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.credit), 0);
+        
+        // Total = opening + transactions
+        const totalDebit = openingDebit + transactionDebit;
+        const totalCredit = openingCredit + transactionCredit;
+        
+        return (totalDebit - totalCredit) / 100; // Assets/Expenses are debit balance
       };
 
       const assets = await Promise.all(

@@ -10,7 +10,8 @@ import {
   Upload, 
   TrendingUp, 
   AlertCircle,
-  Clock
+  Clock,
+  LogOut
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -115,6 +116,13 @@ export default function ClientDashboard() {
           </div>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => setLocation("/")}>Home</Button>
+            <Button variant="outline" onClick={async () => {
+              await fetch('/api/trpc/auth.logout', { method: 'POST', credentials: 'include' });
+              setLocation('/');
+            }}>
+              <LogOut className="h-4 w-4 mr-2" />
+              Logout
+            </Button>
           </div>
         </div>
       </header>

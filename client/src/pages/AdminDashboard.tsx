@@ -11,7 +11,7 @@ import {
   Building2, Users, CheckCircle, Clock, DollarSign, Activity,
   UserCheck, UserX, Shield, TrendingUp, FileText, Settings,
   BarChart3, PieChart, ArrowUpRight, ArrowDownRight, Zap,
-  Database, Server, Cpu, HardDrive, MoreVertical
+  Database, Server, Cpu, HardDrive, MoreVertical, LogOut
 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -166,13 +166,26 @@ export default function AdminDashboard() {
               </h1>
               <p className="text-gray-300 text-sm mt-1">Zeinah ERP System Management</p>
             </div>
-            <Button
-              onClick={() => setLocation("/")}
-              className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white shadow-lg shadow-teal-500/50"
-            >
-              <Activity className="w-4 h-4 mr-2" />
-              View Site
-            </Button>
+            <div className="flex gap-3">
+              <Button
+                onClick={() => setLocation("/")}
+                className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white shadow-lg shadow-teal-500/50"
+              >
+                <Activity className="w-4 h-4 mr-2" />
+                View Site
+              </Button>
+              <Button
+                variant="outline"
+                onClick={async () => {
+                  await fetch('/api/trpc/auth.logout', { method: 'POST', credentials: 'include' });
+                  setLocation('/');
+                }}
+                className="border-white/20 text-white hover:bg-white/10"
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Logout
+              </Button>
+            </div>
           </div>
         </div>
       </div>

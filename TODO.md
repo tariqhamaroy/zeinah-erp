@@ -213,3 +213,22 @@
 - [ ] Test import with sample Excel file
 - [ ] Verify imported accounts reflect correctly in financial reports
 
+
+
+
+## Bug - Missing Logout Button
+- [x] Add Logout button to Client Dashboard
+- [x] Add Logout button to Admin Dashboard
+- [x] Logout should redirect to homepage (/)
+- [x] Clear session cookie on logout via auth.logout endpoint
+- [ ] Add Go Back button to all Client portal pages
+
+## Bug - Reports Not Reflecting Imported Chart of Accounts
+- [x] Investigate why reports don't show imported accounts - FOUND THE ISSUE
+- [x] Check if opening balances are being used in reports - They were NOT being used!
+- [x] Fixed Trial Balance to include opening balances (openingDebit + openingCredit)
+- [x] Fixed Income Statement to include opening balances
+- [x] Fixed Balance Sheet to include opening balances
+- [x] All reports now calculate: Total = Opening Balance + Transactions
+- [ ] Test reports with imported chart of accounts
+
