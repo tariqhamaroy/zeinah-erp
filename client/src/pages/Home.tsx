@@ -104,28 +104,10 @@ export default function Home() {
             <span className="text-xl font-bold text-slate-900">{APP_TITLE}</span>
           </div>
           <div className="flex gap-3">
-            {isAuthenticated ? (
-              <>
-                <Button variant="outline" onClick={() => setLocation(user?.role === "admin" ? "/admin" : "/dashboard")}>
-                  Dashboard
-                </Button>
-                <Button variant="ghost" onClick={async () => {
-                  // Clear any local storage
-                  localStorage.clear();
-                  // Redirect to login
-                  window.location.href = "/login";
-                }}>
-                  Logout
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button variant="outline" onClick={() => setLocation("/login")}>
-                  Login
-                </Button>
-                <Button onClick={() => setLocation("/register")}>Get Started</Button>
-              </>
-            )}
+            <Button variant="outline" onClick={() => setLocation("/login")}>
+              Login
+            </Button>
+            <Button onClick={() => setLocation("/register")}>Get Started</Button>
           </div>
         </div>
       </header>

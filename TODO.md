@@ -169,3 +169,11 @@
 - [x] Change role from "client" to valid option ("user")
 - [ ] Test user creation after fix
 
+
+
+
+## Feature Request - Homepage Should Always Show Login
+- [x] Homepage should always show "Login" button, not "Dashboard"
+- [x] Dashboard should only be accessible after login
+- [x] Remove authentication check from homepage header
+
