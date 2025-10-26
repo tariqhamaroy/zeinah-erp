@@ -118,6 +118,16 @@ export default function AdminDashboard() {
     },
   });
 
+  const deleteUserMutation = trpc.user.delete.useMutation({
+    onSuccess: () => {
+      toast.success("User deleted successfully");
+      refetchUsers();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
   const createUserMutation = trpc.user.create.useMutation({
     onSuccess: () => {
       toast.success("User created successfully");
@@ -532,6 +542,16 @@ export default function AdminDashboard() {
                                   className="text-white hover:bg-white/10"
                                 >
                                   {u.status === "active" ? "Deactivate" : "Activate"}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem 
+                                  onClick={() => {
+                                    if (confirm(`Are you sure you want to delete user ${u.name}? This action cannot be undone.`)) {
+                                      deleteUserMutation.mutate({ userId: u.id });
+                                    }
+                                  }}
+                                  className="text-red-400 hover:bg-red-500/10"
+                                >
+                                  Delete User
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>

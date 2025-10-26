@@ -620,6 +620,14 @@ export const appRouter = router({
         await db.updateUserStatus(input.userId, input.status === "active" ? 1 : 0);
         return { success: true };
       }),
+
+    // Admin: Delete user
+    delete: adminProcedure
+      .input(z.object({ userId: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteUser(input.userId);
+        return { success: true };
+      }),
   }),
 
   // Document Processing with AI
