@@ -895,18 +895,11 @@ export async function updateUserStatus(userId: number, isActive: number) {
     .where(eq(users.id, userId));
 }
 
-export async function updateUserRole(userId: number, role: string): Promise<void> {
+export async function updateUserRole(userId: number, role: "user" | "admin" | "client_admin"): Promise<void> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
   await db.update(users).set({ role }).where(eq(users.id, userId));
-}
-
-export async function deleteUser(userId: number): Promise<void> {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-  
-  await db.delete(users).where(eq(users.id, userId));
 }
 
 // ==================== SUBSCRIPTION MANAGEMENT ====================

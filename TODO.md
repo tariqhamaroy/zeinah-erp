@@ -186,14 +186,3 @@
 - [x] Added static import to db.ts, routers.ts (authRouter.ts already had it)
 - [ ] Test user creation after fix
 
-
-
-
-## Feature Request - Delete User
-- [x] Add delete user functionality to admin portal
-- [x] Add delete option in Users tab actions menu
-- [x] Add confirmation dialog before deleting
-- [x] Create delete user API endpoint (user.delete)
-- [x] Added deleteUser function to db.ts
-- [ ] Test user deletion
-
