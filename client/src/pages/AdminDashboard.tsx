@@ -38,6 +38,9 @@ export default function AdminDashboard() {
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [newPassword, setNewPassword] = useState("");
+  const [showCreateUserDialog, setShowCreateUserDialog] = useState(false);
+  const [newUserName, setNewUserName] = useState("");
+  const [newUserEmail, setNewUserEmail] = useState("");
 
   const { data: companies, isLoading: companiesLoading, refetch: refetchCompanies } = trpc.company.listAll.useQuery(undefined, {
     enabled: isAuthenticated && user?.role === "admin",
@@ -109,6 +112,22 @@ export default function AdminDashboard() {
     onSuccess: () => {
       toast.success("User status updated successfully");
       refetchUsers();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const createUserMutation = trpc.user.create.useMutation({
+    onSuccess: () => {
+      toast.success("User created successfully");
+      refetchUsers();
+      refetchCompanies();
+      setShowCreateUserDialog(false);
+      setSelectedCompany(null);
+      setNewUserName("");
+      setNewUserEmail("");
+      setNewPassword("");
     },
     onError: (error) => {
       toast.error(error.message);
@@ -409,6 +428,16 @@ export default function AdminDashboard() {
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent className="bg-slate-800 border-white/20">
+                                <DropdownMenuItem 
+                                  onClick={() => {
+                                    setSelectedCompany(company);
+                                    setNewUserEmail(company.email || "");
+                                    setShowCreateUserDialog(true);
+                                  }}
+                                  className="text-white hover:bg-white/10"
+                                >
+                                  Create User Account
+                                </DropdownMenuItem>
                                 <DropdownMenuItem 
                                   onClick={() => {
                                     setSelectedCompany(company);
@@ -793,6 +822,86 @@ export default function AdminDashboard() {
               className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600"
             >
               Reset Password
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Create User Dialog */}
+      <Dialog open={showCreateUserDialog} onOpenChange={setShowCreateUserDialog}>
+        <DialogContent className="bg-gradient-to-br from-slate-900 to-slate-800 border-white/20 text-white">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-teal-400 to-cyan-400 bg-clip-text text-transparent">
+              Create User Account
+            </DialogTitle>
+            <DialogDescription className="text-gray-300">
+              Create a login account for {selectedCompany?.name}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="userName" className="text-gray-200">Full Name</Label>
+              <Input
+                id="userName"
+                type="text"
+                value={newUserName}
+                onChange={(e) => setNewUserName(e.target.value)}
+                placeholder="Enter user's full name"
+                className="bg-white/10 border-white/20 text-white"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="userEmail" className="text-gray-200">Email</Label>
+              <Input
+                id="userEmail"
+                type="email"
+                value={newUserEmail}
+                onChange={(e) => setNewUserEmail(e.target.value)}
+                placeholder="user@company.com"
+                className="bg-white/10 border-white/20 text-white"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="userPassword" className="text-gray-200">Password</Label>
+              <Input
+                id="userPassword"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Enter password (min 6 characters)"
+                className="bg-white/10 border-white/20 text-white"
+              />
+              <p className="text-sm text-gray-400">Password must be at least 6 characters long</p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowCreateUserDialog(false)} className="border-white/20 text-white hover:bg-white/10">
+              Cancel
+            </Button>
+            <Button 
+              onClick={() => {
+                if (!newUserName || !newUserEmail || !newPassword) {
+                  toast.error("All fields are required");
+                  return;
+                }
+                if (newPassword.length < 6) {
+                  toast.error("Password must be at least 6 characters");
+                  return;
+                }
+                if (selectedCompany) {
+                  createUserMutation.mutate({ 
+                    name: newUserName,
+                    email: newUserEmail,
+                    password: newPassword,
+                    companyId: selectedCompany.id,
+                    role: "client" as any
+                  });
+                }
+              }}
+              disabled={!newUserName || !newUserEmail || !newPassword || newPassword.length < 6}
+              className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600"
+            >
+              Create User
             </Button>
           </DialogFooter>
         </DialogContent>

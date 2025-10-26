@@ -142,3 +142,13 @@
 - [ ] Add bulk password reset for existing clients (optional future enhancement)
 - [ ] Send password reset emails to existing clients (optional future enhancement)
 
+
+
+
+## Critical Issue - Client Users Need Passwords
+- [x] Check which users belong to companies (client users) - NO USERS EXIST FOR COMPANIES
+- [x] Allow admin to create user accounts for companies
+- [x] Add user creation dialog in Companies tab
+- [x] Create user with name, email, password linked to company
+- [ ] Test client user login after user is created
+
