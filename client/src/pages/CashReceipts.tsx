@@ -235,7 +235,7 @@ export default function CashReceipts() {
                   <span className="text-muted-foreground">Date:</span> {new Date(receipt.receiptDate).toLocaleDateString()}
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Reference:</span> {receipt.referenceNumber || "N/A"}
+                  <span className="text-muted-foreground">Reference:</span> {receipt.receiptNumber || "N/A"}
                 </div>
               </div>
               {receipt.description && (

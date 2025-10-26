@@ -2,20 +2,26 @@ import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { FileText, Send } from "lucide-react";
 import { toast } from "sonner";
+import { FileText, Calculator, Send, Download } from "lucide-react";
 
 export default function TaxCompliance() {
-  const [periodStart, setPeriodStart] = useState(new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0]);
-  const [periodEnd, setPeriodEnd] = useState(new Date().toISOString().split("T")[0]);
+  const [activeTab, setActiveTab] = useState("vat-returns");
+  const [periodStart, setPeriodStart] = useState("");
+  const [periodEnd, setPeriodEnd] = useState("");
   const [returnPeriod, setReturnPeriod] = useState<"monthly" | "quarterly">("quarterly");
 
   const { data: vatReturns, refetch: refetchVatReturns } = trpc.vat.listVatReturns.useQuery();
+  const { data: vatTransactions } = trpc.vat.listVatTransactions.useQuery({
+    startDate: periodStart,
+    endDate: periodEnd,
+  });
   const { data: corporateTaxReturns } = trpc.vat.listCorporateTaxReturns.useQuery();
 
   const generateVatReturn = trpc.vat.generateVatReturn.useMutation({
@@ -24,7 +30,7 @@ export default function TaxCompliance() {
       refetchVatReturns();
     },
     onError: (error) => {
-      toast.error(`Failed to generate VAT Return: ${error.message}`);
+      toast.error(`Error: ${error.message}`);
     },
   });
 
@@ -36,6 +42,11 @@ export default function TaxCompliance() {
   });
 
   const handleGenerateVatReturn = () => {
+    if (!periodStart || !periodEnd) {
+      toast.error("Please select period start and end dates");
+      return;
+    }
+
     generateVatReturn.mutate({
       periodStart,
       periodEnd,
@@ -43,33 +54,47 @@ export default function TaxCompliance() {
     });
   };
 
-  const handleSubmitReturn = (returnId: number) => {
-    if (confirm("Are you sure you want to submit this VAT Return to FTA?")) {
-      submitVatReturn.mutate({ returnId });
-    }
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("en-AE", {
+      style: "currency",
+      currency: "AED",
+    }).format(amount);
+  };
+
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString("en-AE");
   };
 
   return (
     <div className="container mx-auto py-8">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold">Tax Compliance</h1>
-        <p className="text-muted-foreground">UAE VAT and Corporate Tax management</p>
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-teal-700">UAE Tax Compliance</h1>
+        <p className="text-gray-600 mt-2">
+          Manage VAT Returns (Form 201) and Corporate Tax filings for UAE Federal Tax Authority
+        </p>
       </div>
 
-      <Tabs defaultValue="vat_returns">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="vat_returns">VAT Returns (Form 201)</TabsTrigger>
-          <TabsTrigger value="corporate_tax">Corporate Tax</TabsTrigger>
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="vat-returns">VAT Returns</TabsTrigger>
+          <TabsTrigger value="vat-transactions">VAT Transactions</TabsTrigger>
+          <TabsTrigger value="corporate-tax">Corporate Tax</TabsTrigger>
+          <TabsTrigger value="settings">Tax Settings</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="vat_returns">
-          <Card className="mb-6">
+        <TabsContent value="vat-returns" className="space-y-6">
+          <Card>
             <CardHeader>
-              <CardTitle>Generate New VAT Return</CardTitle>
-              <CardDescription>Create VAT return for submission to UAE FTA</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                Generate VAT Return (Form 201)
+              </CardTitle>
+              <CardDescription>
+                Create a new VAT return for submission to UAE FTA
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-4 gap-4">
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-3 gap-4">
                 <div>
                   <Label>Period Start</Label>
                   <Input
@@ -88,7 +113,7 @@ export default function TaxCompliance() {
                 </div>
                 <div>
                   <Label>Return Period</Label>
-                  <Select value={returnPeriod} onValueChange={(value: "monthly" | "quarterly") => setReturnPeriod(value)}>
+                  <Select value={returnPeriod} onValueChange={(v: any) => setReturnPeriod(v)}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -98,153 +123,248 @@ export default function TaxCompliance() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex items-end">
-                  <Button onClick={handleGenerateVatReturn} disabled={generateVatReturn.isPending}>
-                    <FileText className="mr-2 h-4 w-4" />
-                    Generate
-                  </Button>
-                </div>
               </div>
+              <Button
+                onClick={handleGenerateVatReturn}
+                disabled={generateVatReturn.isPending}
+                className="bg-teal-600 hover:bg-teal-700"
+              >
+                <Calculator className="h-4 w-4 mr-2" />
+                Generate VAT Return
+              </Button>
             </CardContent>
           </Card>
 
-          <div className="space-y-4">
-            {vatReturns?.map((ret: any) => (
-              <Card key={ret.id}>
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <CardTitle className="text-lg">
-                        {new Date(ret.periodStart).toLocaleDateString()} - {new Date(ret.periodEnd).toLocaleDateString()}
-                      </CardTitle>
-                      <CardDescription>{ret.returnPeriod} Return</CardDescription>
-                    </div>
-                    <Badge variant={ret.status === "submitted" ? "default" : "outline"}>
-                      {ret.status}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div>
-                      <h4 className="font-semibold mb-3 text-teal-700">Output VAT (Sales)</h4>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span>Box 1: Standard Supplies</span>
-                          <span className="font-mono">{ret.box1StandardSupplies.toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between font-semibold">
-                          <span>Box 2: Output VAT</span>
-                          <span className="font-mono text-teal-700">{ret.box2StandardVat.toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Box 4: Zero-Rated</span>
-                          <span className="font-mono">{ret.box4ZeroRatedSupplies.toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Box 5: Exempt</span>
-                          <span className="font-mono">{ret.box5ExemptSupplies.toFixed(2)}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div>
-                      <h4 className="font-semibold mb-3 text-blue-700">Input VAT (Purchases)</h4>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span>Box 6: Imports</span>
-                          <span className="font-mono">{ret.box6GoodsImported.toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Box 8: Standard Expenses</span>
-                          <span className="font-mono">{ret.box8StandardExpenses.toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between font-semibold">
-                          <span>Box 9: Recoverable VAT</span>
-                          <span className="font-mono text-blue-700">{ret.box9RecoverableVat.toFixed(2)}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mt-6 pt-4 border-t">
-                    <div className="flex justify-between items-center mb-4">
-                      <span className="font-bold text-lg">Box 11: Net VAT</span>
-                      <span className={`font-bold text-xl font-mono ${ret.box11NetVat >= 0 ? 'text-red-600' : 'text-green-600'}`}>
-                        {ret.box11NetVat >= 0 ? '+' : ''}{ret.box11NetVat.toFixed(2)} AED
-                      </span>
-                    </div>
-                    {ret.status === "draft" && (
-                      <Button onClick={() => handleSubmitReturn(ret.id)} className="w-full">
-                        <Send className="mr-2 h-4 w-4" />
-                        Submit to FTA
-                      </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-            {!vatReturns?.length && (
-              <Card>
-                <CardContent className="py-12 text-center text-muted-foreground">
-                  No VAT returns generated yet. Generate your first return above.
-                </CardContent>
-              </Card>
-            )}
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle>VAT Returns History</CardTitle>
+              <CardDescription>All generated VAT returns</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Period</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead className="text-right">Output VAT (Box 2)</TableHead>
+                    <TableHead className="text-right">Input VAT (Box 9)</TableHead>
+                    <TableHead className="text-right">Net VAT (Box 11)</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {vatReturns?.map((ret) => (
+                    <TableRow key={ret.id}>
+                      <TableCell>
+                        {formatDate(ret.periodStart)} - {formatDate(ret.periodEnd)}
+                      </TableCell>
+                      <TableCell className="capitalize">{ret.returnPeriod}</TableCell>
+                      <TableCell className="text-right font-medium">
+                        {formatCurrency(ret.box2StandardVat)}
+                      </TableCell>
+                      <TableCell className="text-right font-medium">
+                        {formatCurrency(ret.box9RecoverableVat)}
+                      </TableCell>
+                      <TableCell className="text-right font-bold text-teal-700">
+                        {formatCurrency(ret.box11NetVat)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={ret.status === "submitted" ? "default" : "secondary"}>
+                          {ret.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {ret.status === "draft" && (
+                          <Button
+                            size="sm"
+                            onClick={() => submitVatReturn.mutate({ returnId: ret.id })}
+                            className="bg-teal-600 hover:bg-teal-700"
+                          >
+                            <Send className="h-3 w-3 mr-1" />
+                            Submit
+                          </Button>
+                        )}
+                        {ret.status === "submitted" && (
+                          <Button size="sm" variant="outline">
+                            <Download className="h-3 w-3 mr-1" />
+                            Export
+                          </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {(!vatReturns || vatReturns.length === 0) && (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center text-gray-500">
+                        No VAT returns generated yet
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </TabsContent>
 
-        <TabsContent value="corporate_tax">
+        <TabsContent value="vat-transactions" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>VAT Transactions</CardTitle>
+              <CardDescription>
+                All VAT transactions for the selected period
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>VAT Type</TableHead>
+                    <TableHead>Invoice #</TableHead>
+                    <TableHead className="text-right">Net Amount</TableHead>
+                    <TableHead className="text-right">VAT Amount</TableHead>
+                    <TableHead className="text-right">Gross Amount</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {vatTransactions?.map((txn) => (
+                    <TableRow key={txn.id}>
+                      <TableCell>{formatDate(txn.transactionDate)}</TableCell>
+                      <TableCell className="capitalize">{txn.transactionType}</TableCell>
+                      <TableCell className="capitalize">{txn.vatType.replace("_", " ")}</TableCell>
+                      <TableCell>{txn.invoiceNumber || "-"}</TableCell>
+                      <TableCell className="text-right">{formatCurrency(txn.netAmount)}</TableCell>
+                      <TableCell className="text-right">{formatCurrency(txn.vatAmount)}</TableCell>
+                      <TableCell className="text-right font-medium">
+                        {formatCurrency(txn.grossAmount)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {(!vatTransactions || vatTransactions.length === 0) && (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center text-gray-500">
+                        No VAT transactions found for the selected period
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="corporate-tax" className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>Corporate Tax Returns</CardTitle>
-              <CardDescription>UAE Corporate Tax (9% on taxable income above 375,000 AED)</CardDescription>
+              <CardDescription>
+                UAE Corporate Tax (9% on profits above AED 375,000)
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {corporateTaxReturns?.map((ret: any) => (
-                  <Card key={ret.id}>
-                    <CardHeader>
-                      <div className="flex justify-between">
-                        <CardTitle>Tax Year {ret.taxYear}</CardTitle>
-                        <Badge>{ret.status}</Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span>Accounting Profit</span>
-                          <span className="font-mono">{ret.accountingProfit.toFixed(2)} AED</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Tax Adjustments</span>
-                          <span className="font-mono">{ret.taxAdjustments.toFixed(2)} AED</span>
-                        </div>
-                        <div className="flex justify-between font-semibold">
-                          <span>Taxable Income</span>
-                          <span className="font-mono">{ret.taxableIncome.toFixed(2)} AED</span>
-                        </div>
-                        <div className="flex justify-between text-muted-foreground">
-                          <span>Tax-Free Threshold</span>
-                          <span className="font-mono">{ret.taxFreeThreshold.toFixed(2)} AED</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Taxable Amount @ 9%</span>
-                          <span className="font-mono">{ret.taxableAmount.toFixed(2)} AED</span>
-                        </div>
-                        <div className="flex justify-between font-bold text-lg border-t pt-2 mt-2">
-                          <span>Tax Due</span>
-                          <span className="font-mono text-red-600">{ret.taxDue.toFixed(2)} AED</span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-                {!corporateTaxReturns?.length && (
-                  <div className="text-center py-12 text-muted-foreground">
-                    <p className="mb-2">No corporate tax returns calculated yet</p>
-                    <p className="text-sm">Returns are generated from annual financial statements</p>
-                  </div>
-                )}
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Tax Year</TableHead>
+                    <TableHead>Period</TableHead>
+                    <TableHead className="text-right">Accounting Profit</TableHead>
+                    <TableHead className="text-right">Taxable Income</TableHead>
+                    <TableHead className="text-right">Tax Due (9%)</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {corporateTaxReturns?.map((ret) => (
+                    <TableRow key={ret.id}>
+                      <TableCell className="font-medium">{ret.taxYear}</TableCell>
+                      <TableCell>
+                        {formatDate(ret.periodStart)} - {formatDate(ret.periodEnd)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {formatCurrency(ret.accountingProfit)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {formatCurrency(ret.taxableIncome)}
+                      </TableCell>
+                      <TableCell className="text-right font-bold text-teal-700">
+                        {formatCurrency(ret.taxDue)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={ret.status === "submitted" ? "default" : "secondary"}>
+                          {ret.status}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {(!corporateTaxReturns || corporateTaxReturns.length === 0) && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-gray-500">
+                        No corporate tax returns filed yet
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-blue-50 border-blue-200">
+            <CardHeader>
+              <CardTitle className="text-blue-900">UAE Corporate Tax Information</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm text-blue-800">
+              <p>
+                <strong>Tax Rate:</strong> 9% on taxable profits
+              </p>
+              <p>
+                <strong>Tax-Free Threshold:</strong> AED 375,000 per year
+              </p>
+              <p>
+                <strong>Applicability:</strong> All UAE businesses (except oil & gas and branches of foreign banks)
+              </p>
+              <p>
+                <strong>Filing Deadline:</strong> Within 9 months of financial year-end
+              </p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="settings">
+          <Card>
+            <CardHeader>
+              <CardTitle>Tax Settings</CardTitle>
+              <CardDescription>Configure tax-related settings for your company</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Tax Registration Number (TRN)</Label>
+                  <Input placeholder="Enter TRN" />
+                </div>
+                <div>
+                  <Label>VAT Filing Frequency</Label>
+                  <Select defaultValue="quarterly">
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="monthly">Monthly</SelectItem>
+                      <SelectItem value="quarterly">Quarterly</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>Financial Year End</Label>
+                  <Input type="date" />
+                </div>
+                <div>
+                  <Label>Default VAT Rate (%)</Label>
+                  <Input type="number" defaultValue="5" />
+                </div>
               </div>
+              <Button className="bg-teal-600 hover:bg-teal-700">Save Settings</Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -252,4 +372,3 @@ export default function TaxCompliance() {
     </div>
   );
 }
-

@@ -296,10 +296,10 @@ export default function SalesInvoices() {
                   <span className="text-muted-foreground">Date:</span> {new Date(invoice.invoiceDate).toLocaleDateString()}
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Due:</span> {invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "N/A"}
+                  <span className="text-muted-foreground">Status:</span> {invoice.status}
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Paid:</span> {(invoice.paidAmount / 100).toFixed(2)} AED
+                  <span className="text-muted-foreground">Total:</span> {invoice.total.toFixed(2)} AED
                 </div>
               </div>
             </CardContent>
