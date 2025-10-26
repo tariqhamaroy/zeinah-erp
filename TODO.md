@@ -186,3 +186,13 @@
 - [x] Added static import to db.ts, routers.ts (authRouter.ts already had it)
 - [ ] Test user creation after fix
 
+
+
+
+## Critical Bug - Login Redirect to Wrong Page
+- [x] After successful login, users redirected to registration page instead of dashboard
+- [x] Check ClientDashboard component for redirect logic - FOUND THE ISSUE
+- [x] Check if user has companyId - User DOES have companyId (30001)
+- [x] Fix redirect - Removed automatic redirect, now shows helpful message
+- [ ] Test login flow with real user
+

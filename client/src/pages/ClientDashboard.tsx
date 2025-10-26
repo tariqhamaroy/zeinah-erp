@@ -37,8 +37,23 @@ export default function ClientDashboard() {
   }
 
   if (!loading && isAuthenticated && !user?.companyId) {
-    setLocation("/register");
-    return null;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>No Company Linked</CardTitle>
+            <CardDescription>
+              Your account is not linked to any company. Please contact your administrator.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button onClick={() => setLocation("/")} className="w-full">
+              Go to Homepage
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   if (loading || companyLoading) {
