@@ -125,9 +125,9 @@ export default function Home() {
       {/* Hero Section */}
       <section className="py-20 bg-gradient-to-r from-teal-600 to-teal-700 text-white">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl font-bold mb-6">AI-Powered Accounting for UAE Businesses</h1>
+          <h1 className="text-5xl font-bold mb-6">Zeinah ERP - AI-Powered Accounting for UAE Businesses</h1>
           <p className="text-xl mb-8 text-teal-50 max-w-3xl mx-auto">
-            Streamline your financial operations with intelligent automation, IFRS compliance, and UAE tax reporting. 
+            Complete Enterprise Resource Planning solution by AFAQ Al Ain. Streamline your financial operations with intelligent automation, IFRS compliance, and UAE tax reporting. 
             Built for modern businesses that demand accuracy and efficiency.
           </p>
           <Button size="lg" variant="secondary" onClick={() => setLocation("/register")}>
@@ -139,7 +139,7 @@ export default function Home() {
       {/* Features Section */}
       <section className="py-16">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12 text-slate-900">Why Choose AFAQ Al Ain?</h2>
+          <h2 className="text-3xl font-bold text-center mb-12 text-slate-900">Why Choose Zeinah ERP by AFAQ Al Ain?</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {features.map((feature) => (
               <Card key={feature.title} className="border-2 hover:border-teal-600 transition-colors">
@@ -201,9 +201,9 @@ export default function Home() {
       {/* CTA Section */}
       <section className="py-20 bg-gradient-to-r from-teal-600 to-teal-700 text-white">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-4xl font-bold mb-4">Ready to Transform Your Accounting?</h2>
+          <h2 className="text-4xl font-bold mb-4">Ready to Transform Your Business with Zeinah ERP?</h2>
           <p className="text-xl mb-8 text-teal-50 max-w-2xl mx-auto">
-            Join thousands of UAE businesses that trust AFAQ Al Ain for their financial management.
+            Join thousands of UAE businesses that trust AFAQ Al Ain and Zeinah ERP for their complete financial management.
           </p>
           <Button size="lg" variant="secondary" onClick={() => setLocation("/register")}>
             Start Free Trial Today
@@ -214,8 +214,12 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-slate-900 text-white py-8">
         <div className="container mx-auto px-4 text-center">
+          <div className="flex items-center justify-center gap-3 mb-3">
+            <img src={APP_LOGO} alt="AFAQ Al Ain Logo" className="h-10 w-auto" />
+            <span className="text-lg font-semibold text-slate-300">Zeinah ERP</span>
+          </div>
           <p className="text-slate-400">© 2025 AFAQ Al Ain Tax Consultant & Bookkeeping. All rights reserved.</p>
-          <p className="text-sm text-slate-500 mt-2">Built with AI-powered technology for UAE businesses</p>
+          <p className="text-sm text-slate-500 mt-2">Powered by AFAQ Al Ain - Your trusted partner in financial management</p>
         </div>
       </footer>
     </div>

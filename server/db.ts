@@ -646,3 +646,38 @@ export async function getAccountBalances(
   });
 }
 
+
+
+
+// Document Management
+export async function saveDocument(data: {
+  companyId: number;
+  uploadedBy: number;
+  fileName: string;
+  fileUrl: string;
+  fileKey: string;
+  fileSize?: number;
+  mimeType?: string;
+  documentType?: "invoice" | "receipt" | "cheque" | "grn" | "payment_voucher" | "other";
+  ocrResult?: string;
+  journalEntryId?: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const [result] = await db.insert(documents).values([data]);
+  return { id: Number(result.insertId), ...data };
+}
+
+export async function getDocuments(companyId: number, limit: number = 50) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(documents)
+    .where(eq(documents.companyId, companyId))
+    .orderBy(desc(documents.createdAt))
+    .limit(limit);
+}
+

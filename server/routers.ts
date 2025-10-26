@@ -455,6 +455,67 @@ export const appRouter = router({
         return await db.getUsersByCompany(input.companyId);
       }),
   }),
+
+  // Document Processing with AI
+  document: router({
+    // Analyze document text and generate journal entry recommendation
+    analyzeAndGenerateJV: clientProcedure
+      .input(
+        z.object({
+          documentText: z.string().min(1),
+          documentUrl: z.string().optional(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const { analyzeDocument, generateJournalEntry } = await import("./aiService");
+        
+        // Step 1: Analyze the document
+        const analysis = await analyzeDocument(input.documentText);
+        
+        // Step 2: Get chart of accounts
+        const accounts = await db.getAccountsByCompany(ctx.user.companyId!);
+        
+        // Step 3: Generate journal entry recommendation
+        const recommendation = await generateJournalEntry(analysis, accounts);
+        
+        return {
+          analysis,
+          recommendation,
+          documentUrl: input.documentUrl,
+        };
+      }),
+
+    // List uploaded documents
+    list: clientProcedure
+      .input(z.object({ limit: z.number().optional().default(50) }))
+      .query(async ({ ctx, input }) => {
+        return await db.getDocuments(ctx.user.companyId!, input.limit);
+      }),
+
+    // Save document metadata after upload
+    save: clientProcedure
+      .input(
+        z.object({
+          fileName: z.string(),
+          fileUrl: z.string(),
+          fileKey: z.string(),
+          fileSize: z.number().optional(),
+          mimeType: z.string().optional(),
+          documentType: z.enum(["invoice", "receipt", "cheque", "grn", "payment_voucher", "other"]).optional(),
+          ocrResult: z.string().optional(),
+          journalEntryId: z.number().optional(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        return await db.saveDocument({
+          ...input,
+          companyId: ctx.user.companyId!,
+          uploadedBy: ctx.user.id,
+        });
+      }),
+  }),
+
+
 });
 
 export type AppRouter = typeof appRouter;
