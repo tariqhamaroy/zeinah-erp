@@ -96,10 +96,11 @@
 - [x] Updated SDK to handle email-based users (not just OAuth)
 - [x] Added missing auth.me and auth.logout endpoints
 - [x] Fixed OAuth redirects to use /login page
-- [ ] Debug remaining 404 error in login flow
-- [ ] Verify TRPC client is sending requests correctly
+- [x] Debug remaining 404 error in login flow
+- [x] Verify TRPC client is sending requests correctly
+- [x] LOGIN NOW WORKING - Admin can successfully login with email/password
 
 
 
-- [ ] Replace placeholder logo with actual AFAQ Al Ain logo
+- [x] Replace placeholder logo with actual AFAQ Al Ain logo
 
