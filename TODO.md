@@ -352,3 +352,30 @@
 - [x] Create missing pages - Created VATReport.tsx and CorporateTaxReport.tsx
 - [x] Add proper navigation links - Added routes to App.tsx
 
+
+
+
+## Feature Request - Payroll Enhancements
+- [ ] Add edit employee information functionality
+- [ ] Add bulk payroll processing - process all staff at once
+- [ ] Add print payroll sheet for all employees
+- [ ] Create professional printable payroll report
+- [ ] Show payroll summary with totals
+
+
+
+- [x] Fix Financial Ratios page 404 error - created page and route
+
+
+
+
+## Documentation Request
+- [ ] Create comprehensive system documentation
+- [ ] Include all functions with descriptions
+- [ ] Add code examples for each feature
+- [ ] Include interface screenshots and descriptions
+- [ ] Document subscription tiers and features
+- [ ] Add API endpoints documentation
+- [ ] Include database schema
+- [ ] Add user guides for admin and client portals
+

@@ -16,7 +16,8 @@ import Documents from "./pages/Documents";
 import Reports from "@/pages/Reports";
 import TaxCompliance from "@/pages/TaxCompliance";
 import VATReport from "@/pages/VATReport";
-import CorporateTaxReport from "@/pages/CorporateTaxReport";
+import CorporateTaxReport from "./pages/CorporateTaxReport";
+import FinancialRatios from "./pages/FinancialRatios";
 import SalesInvoices from "./pages/SalesInvoices";
 import CashReceipts from "./pages/CashReceipts";
 import CashPayments from "./pages/CashPayments";
@@ -62,6 +63,9 @@ function Router() {
       </Route>
       <Route path="/corporate-tax">
         <DashboardLayout><CorporateTaxReport /></DashboardLayout>
+      </Route>
+      <Route path="/financial-ratios">
+        <DashboardLayout><FinancialRatios /></DashboardLayout>
       </Route>
       <Route path="/sales-invoices">
         <DashboardLayout><SalesInvoices /></DashboardLayout>

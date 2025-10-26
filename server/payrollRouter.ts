@@ -51,6 +51,48 @@ export const payrollRouter = router({
       return { success: true, employeeId: Number(result.insertId) };
     }),
 
+  updateEmployee: protectedProcedure
+    .input(z.object({
+      id: z.number(),
+      employeeCode: z.string(),
+      firstName: z.string(),
+      lastName: z.string(),
+      email: z.string().optional(),
+      phone: z.string().optional(),
+      department: z.string().optional(),
+      position: z.string().optional(),
+      hireDate: z.string(),
+      basicSalary: z.number(),
+      housingAllowance: z.number().default(0),
+      transportAllowance: z.number().default(0),
+      otherAllowances: z.number().default(0),
+      bankName: z.string().optional(),
+      bankAccountNumber: z.string().optional(),
+      iban: z.string().optional(),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      const database = await getDb();
+      if (!database) throw new Error("Database not available");
+
+      const companyId = ctx.user.companyId;
+      if (!companyId) throw new Error("User not associated with a company");
+
+      const { id, ...updateData } = input;
+
+      await database.update(employees)
+        .set({
+          ...updateData,
+          hireDate: new Date(updateData.hireDate),
+          basicSalary: Math.round(updateData.basicSalary * 100),
+          housingAllowance: Math.round(updateData.housingAllowance * 100),
+          transportAllowance: Math.round(updateData.transportAllowance * 100),
+          otherAllowances: Math.round(updateData.otherAllowances * 100),
+        })
+        .where(and(eq(employees.id, id), eq(employees.companyId, companyId)));
+
+      return { success: true };
+    }),
+
   listEmployees: protectedProcedure.query(async ({ ctx }) => {
     const database = await getDb();
     if (!database) throw new Error("Database not available");
