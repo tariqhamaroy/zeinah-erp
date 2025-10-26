@@ -5,6 +5,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import * as db from "./db";
+import { salesInvoiceRouter, cashReceiptRouter, cashPaymentRouter } from "./transactionRouters";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -515,6 +516,14 @@ export const appRouter = router({
       }),
   }),
 
+  // Sales Invoices
+  salesInvoice: salesInvoiceRouter,
+
+  // Cash Receipts
+  cashReceipt: cashReceiptRouter,
+
+  // Cash Payments
+  cashPayment: cashPaymentRouter,
 
 });
 

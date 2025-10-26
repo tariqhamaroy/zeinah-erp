@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean, decimal, index, uniqueIndex } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean, decimal, index, uniqueIndex, date } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -389,4 +389,153 @@ export const auditLogs = mysqlTable("auditLogs", {
 
 export type AuditLog = typeof auditLogs.$inferSelect;
 export type InsertAuditLog = typeof auditLogs.$inferInsert;
+
+
+
+
+/**
+ * Sales Invoices
+ * Customer invoices with line items
+ */
+export const salesInvoices = mysqlTable("salesInvoices", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  invoiceNumber: varchar("invoiceNumber", { length: 50 }).notNull(),
+  invoiceDate: date("invoiceDate").notNull(),
+  dueDate: date("dueDate"),
+  
+  // Customer information
+  customerName: varchar("customerName", { length: 255 }).notNull(),
+  customerEmail: varchar("customerEmail", { length: 255 }),
+  customerPhone: varchar("customerPhone", { length: 50 }),
+  customerAddress: text("customerAddress"),
+  customerTaxNumber: varchar("customerTaxNumber", { length: 100 }),
+  
+  // Amounts (in fils)
+  subtotal: int("subtotal").notNull(), // Amount before tax
+  taxAmount: int("taxAmount").default(0).notNull(), // VAT amount
+  taxRate: int("taxRate").default(5).notNull(), // VAT rate (5% for UAE)
+  discount: int("discount").default(0).notNull(),
+  total: int("total").notNull(), // Final amount
+  
+  // Payment tracking
+  paidAmount: int("paidAmount").default(0).notNull(),
+  status: mysqlEnum("status", ["draft", "sent", "paid", "partial", "overdue", "cancelled"]).default("draft").notNull(),
+  
+  // Notes and references
+  notes: text("notes"),
+  terms: text("terms"),
+  
+  // Accounting integration
+  journalEntryId: int("journalEntryId"), // Link to auto-generated JE
+  
+  // Audit fields
+  createdBy: int("createdBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+/**
+ * Sales Invoice Line Items
+ */
+export const salesInvoiceItems = mysqlTable("salesInvoiceItems", {
+  id: int("id").autoincrement().primaryKey(),
+  invoiceId: int("invoiceId").notNull(),
+  
+  description: varchar("description", { length: 500 }).notNull(),
+  quantity: int("quantity").notNull(),
+  unitPrice: int("unitPrice").notNull(), // in fils
+  amount: int("amount").notNull(), // quantity * unitPrice
+  
+  // Optional account code for revenue classification
+  accountCode: varchar("accountCode", { length: 20 }),
+  
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+/**
+ * Cash Receipts
+ * Record cash received from customers or other sources
+ */
+export const cashReceipts = mysqlTable("cashReceipts", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  receiptNumber: varchar("receiptNumber", { length: 50 }).notNull(),
+  receiptDate: date("receiptDate").notNull(),
+  
+  // Payer information
+  receivedFrom: varchar("receivedFrom", { length: 255 }).notNull(),
+  
+  // Amount (in fils)
+  amount: int("amount").notNull(),
+  
+  // Payment method
+  paymentMethod: mysqlEnum("paymentMethod", ["cash", "cheque", "bank_transfer", "card", "other"]).notNull(),
+  referenceNumber: varchar("referenceNumber", { length: 100 }), // Cheque number, transfer reference, etc.
+  
+  // Account classification
+  cashAccountCode: varchar("cashAccountCode", { length: 20 }).notNull(), // Debit account (Cash/Bank)
+  revenueAccountCode: varchar("revenueAccountCode", { length: 20 }).notNull(), // Credit account (Revenue/AR)
+  
+  // Optional invoice link
+  invoiceId: int("invoiceId"), // If payment is for a specific invoice
+  
+  // Notes
+  description: text("description"),
+  notes: text("notes"),
+  
+  // Accounting integration
+  journalEntryId: int("journalEntryId"), // Link to auto-generated JE
+  
+  // Audit fields
+  createdBy: int("createdBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+/**
+ * Cash Payments
+ * Record cash paid to suppliers or for expenses
+ */
+export const cashPayments = mysqlTable("cashPayments", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  paymentNumber: varchar("paymentNumber", { length: 50 }).notNull(),
+  paymentDate: date("paymentDate").notNull(),
+  
+  // Payee information
+  paidTo: varchar("paidTo", { length: 255 }).notNull(),
+  
+  // Amount (in fils)
+  amount: int("amount").notNull(),
+  
+  // Payment method
+  paymentMethod: mysqlEnum("paymentMethod", ["cash", "cheque", "bank_transfer", "card", "other"]).notNull(),
+  referenceNumber: varchar("referenceNumber", { length: 100 }), // Cheque number, transfer reference, etc.
+  
+  // Account classification
+  cashAccountCode: varchar("cashAccountCode", { length: 20 }).notNull(), // Credit account (Cash/Bank)
+  expenseAccountCode: varchar("expenseAccountCode", { length: 20 }).notNull(), // Debit account (Expense/AP)
+  
+  // Notes
+  description: text("description"),
+  notes: text("notes"),
+  
+  // Accounting integration
+  journalEntryId: int("journalEntryId"), // Link to auto-generated JE
+  
+  // Audit fields
+  createdBy: int("createdBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SalesInvoice = typeof salesInvoices.$inferSelect;
+export type InsertSalesInvoice = typeof salesInvoices.$inferInsert;
+export type SalesInvoiceItem = typeof salesInvoiceItems.$inferSelect;
+export type InsertSalesInvoiceItem = typeof salesInvoiceItems.$inferInsert;
+export type CashReceipt = typeof cashReceipts.$inferSelect;
+export type InsertCashReceipt = typeof cashReceipts.$inferInsert;
+export type CashPayment = typeof cashPayments.$inferSelect;
+export type InsertCashPayment = typeof cashPayments.$inferInsert;
 

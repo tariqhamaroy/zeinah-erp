@@ -13,6 +13,9 @@ import JournalEntries from "./pages/JournalEntries";
 import CreateJournalEntry from "./pages/CreateJournalEntry";
 import Documents from "./pages/Documents";
 import Reports from "./pages/Reports";
+import SalesInvoices from "./pages/SalesInvoices";
+import CashReceipts from "./pages/CashReceipts";
+import CashPayments from "./pages/CashPayments";
 
 function Router() {
   return (
@@ -28,6 +31,9 @@ function Router() {
       <Route path="/journal-entries/new" component={CreateJournalEntry} />
       <Route path="/documents" component={Documents} />
       <Route path="/reports" component={Reports} />
+      <Route path="/sales-invoices" component={SalesInvoices} />
+      <Route path="/cash-receipts" component={CashReceipts} />
+      <Route path="/cash-payments" component={CashPayments} />
       
       {/* Admin routes */}
       <Route path="/admin" component={AdminDashboard} />

@@ -131,3 +131,12 @@
 - [x] Ensure AFAQ Al Ain logo is visible throughout the system
 - [x] Update all references from "AFAQ Al Ain AI Accounting System" to "Zeinah ERP"
 
+
+
+## New Feature Requests
+- [x] Sales Invoice module (create, list, view, print)
+- [x] Cash Receipt module (record cash receipts with automatic JV)
+- [x] Cash Payment module (record cash payments with automatic JV)
+- [x] Integration with Chart of Accounts
+- [x] Automatic journal entry generation for invoices and cash transactions
+

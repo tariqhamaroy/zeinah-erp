@@ -29,6 +29,14 @@ import {
   InsertCostCenter,
   auditLogs,
   InsertAuditLog,
+  salesInvoices,
+  InsertSalesInvoice,
+  salesInvoiceItems,
+  InsertSalesInvoiceItem,
+  cashReceipts,
+  InsertCashReceipt,
+  cashPayments,
+  InsertCashPayment,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -679,5 +687,124 @@ export async function getDocuments(companyId: number, limit: number = 50) {
     .where(eq(documents.companyId, companyId))
     .orderBy(desc(documents.createdAt))
     .limit(limit);
+}
+
+
+
+
+// ==================== SALES INVOICES ====================
+
+export async function createSalesInvoice(invoice: InsertSalesInvoice) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const [result] = await db.insert(salesInvoices).values([invoice]);
+  return { id: Number(result.insertId), ...invoice };
+}
+
+export async function createSalesInvoiceItem(item: InsertSalesInvoiceItem) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const [result] = await db.insert(salesInvoiceItems).values([item]);
+  return { id: Number(result.insertId), ...item };
+}
+
+export async function getSalesInvoicesByCompany(companyId: number, limit: number = 50) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(salesInvoices)
+    .where(eq(salesInvoices.companyId, companyId))
+    .orderBy(desc(salesInvoices.createdAt))
+    .limit(limit);
+}
+
+export async function getSalesInvoiceById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(salesInvoices).where(eq(salesInvoices.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getSalesInvoiceItems(invoiceId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(salesInvoiceItems)
+    .where(eq(salesInvoiceItems.invoiceId, invoiceId));
+}
+
+export async function updateSalesInvoice(id: number, updates: Partial<InsertSalesInvoice>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(salesInvoices).set(updates).where(eq(salesInvoices.id, id));
+  return { success: true };
+}
+
+// ==================== CASH RECEIPTS ====================
+
+export async function createCashReceipt(receipt: InsertCashReceipt) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const [result] = await db.insert(cashReceipts).values([receipt]);
+  return { id: Number(result.insertId), ...receipt };
+}
+
+export async function getCashReceiptsByCompany(companyId: number, limit: number = 50) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(cashReceipts)
+    .where(eq(cashReceipts.companyId, companyId))
+    .orderBy(desc(cashReceipts.createdAt))
+    .limit(limit);
+}
+
+export async function getCashReceiptById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(cashReceipts).where(eq(cashReceipts.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// ==================== CASH PAYMENTS ====================
+
+export async function createCashPayment(payment: InsertCashPayment) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const [result] = await db.insert(cashPayments).values([payment]);
+  return { id: Number(result.insertId), ...payment };
+}
+
+export async function getCashPaymentsByCompany(companyId: number, limit: number = 50) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(cashPayments)
+    .where(eq(cashPayments.companyId, companyId))
+    .orderBy(desc(cashPayments.createdAt))
+    .limit(limit);
+}
+
+export async function getCashPaymentById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(cashPayments).where(eq(cashPayments.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
 }
 
