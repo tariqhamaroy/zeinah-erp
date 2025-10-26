@@ -8,6 +8,7 @@ import * as db from "./db";
 import { salesInvoiceRouter, cashReceiptRouter, cashPaymentRouter } from "./transactionRouters";
 import { reportsRouter } from "./reportsRouter";
 import { vatRouter } from "./vatRouter";
+import { procurementRouter } from "./procurementRouter";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -532,6 +533,9 @@ export const appRouter = router({
 
   // VAT & Tax Compliance
   vat: vatRouter,
+
+  // Procurement
+  procurement: procurementRouter,
 
 });
 

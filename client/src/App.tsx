@@ -17,6 +17,7 @@ import TaxCompliance from "@/pages/TaxCompliance";
 import SalesInvoices from "./pages/SalesInvoices";
 import CashReceipts from "./pages/CashReceipts";
 import CashPayments from "./pages/CashPayments";
+import Procurement from "./pages/Procurement";
 
 function Router() {
   return (
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/sales-invoices" component={SalesInvoices} />
       <Route path="/cash-receipts" component={CashReceipts} />
       <Route path="/cash-payments" component={CashPayments} />
+      <Route path="/procurement" component={Procurement} />
       
       {/* Admin routes */}
       <Route path="/admin" component={AdminDashboard} />

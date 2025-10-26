@@ -43,6 +43,13 @@
       "when": 1761493125467,
       "tag": "0005_great_wolfpack",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1761494268229,
+      "tag": "0006_worthless_golden_guardian",
+      "breakpoints": true
     }
   ]
 }

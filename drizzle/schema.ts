@@ -451,3 +451,129 @@ export const costCenters = mysqlTable("costCenters", {
 export type CostCenter = typeof costCenters.$inferSelect;
 export type InsertCostCenter = typeof costCenters.$inferInsert;
 
+
+/**
+ * Suppliers (Vendors)
+ */
+export const suppliers = mysqlTable("suppliers", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  supplierName: varchar("supplierName", { length: 255 }).notNull(),
+  supplierCode: varchar("supplierCode", { length: 50 }),
+  contactPerson: varchar("contactPerson", { length: 255 }),
+  email: varchar("email", { length: 320 }),
+  phone: varchar("phone", { length: 50 }),
+  address: text("address"),
+  trn: varchar("trn", { length: 50 }), // Tax Registration Number
+  paymentTerms: int("paymentTerms").default(30), // Days
+  creditLimit: int("creditLimit").default(0), // in fils
+  status: mysqlEnum("status", ["active", "inactive"]).default("active").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Supplier = typeof suppliers.$inferSelect;
+export type InsertSupplier = typeof suppliers.$inferInsert;
+
+/**
+ * Purchase Orders
+ */
+export const purchaseOrders = mysqlTable("purchaseOrders", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  supplierId: int("supplierId").notNull(),
+  poNumber: varchar("poNumber", { length: 50 }).notNull(),
+  poDate: date("poDate").notNull(),
+  expectedDeliveryDate: date("expectedDeliveryDate"),
+  subtotal: int("subtotal").notNull(), // in fils
+  vatAmount: int("vatAmount").default(0).notNull(),
+  total: int("total").notNull(),
+  status: mysqlEnum("status", ["draft", "sent", "confirmed", "received", "cancelled"]).default("draft").notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type PurchaseOrder = typeof purchaseOrders.$inferSelect;
+export type InsertPurchaseOrder = typeof purchaseOrders.$inferInsert;
+
+/**
+ * Purchase Order Items
+ */
+export const purchaseOrderItems = mysqlTable("purchaseOrderItems", {
+  id: int("id").autoincrement().primaryKey(),
+  purchaseOrderId: int("purchaseOrderId").notNull(),
+  itemDescription: varchar("itemDescription", { length: 500 }).notNull(),
+  quantity: int("quantity").notNull(),
+  unitPrice: int("unitPrice").notNull(), // in fils
+  total: int("total").notNull(),
+  receivedQuantity: int("receivedQuantity").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type PurchaseOrderItem = typeof purchaseOrderItems.$inferSelect;
+export type InsertPurchaseOrderItem = typeof purchaseOrderItems.$inferInsert;
+
+/**
+ * Goods Receipt Notes (GRN)
+ */
+export const goodsReceiptNotes = mysqlTable("goodsReceiptNotes", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  purchaseOrderId: int("purchaseOrderId").notNull(),
+  grnNumber: varchar("grnNumber", { length: 50 }).notNull(),
+  grnDate: date("grnDate").notNull(),
+  receivedBy: varchar("receivedBy", { length: 255 }),
+  notes: text("notes"),
+  status: mysqlEnum("status", ["draft", "confirmed"]).default("draft").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type GoodsReceiptNote = typeof goodsReceiptNotes.$inferSelect;
+export type InsertGoodsReceiptNote = typeof goodsReceiptNotes.$inferInsert;
+
+/**
+ * Purchase Invoices
+ */
+export const purchaseInvoices = mysqlTable("purchaseInvoices", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  supplierId: int("supplierId").notNull(),
+  purchaseOrderId: int("purchaseOrderId"),
+  invoiceNumber: varchar("invoiceNumber", { length: 50 }).notNull(),
+  invoiceDate: date("invoiceDate").notNull(),
+  dueDate: date("dueDate"),
+  subtotal: int("subtotal").notNull(), // in fils
+  vatAmount: int("vatAmount").default(0).notNull(),
+  total: int("total").notNull(),
+  paidAmount: int("paidAmount").default(0).notNull(),
+  status: mysqlEnum("status", ["draft", "posted", "paid", "cancelled"]).default("draft").notNull(),
+  notes: text("notes"),
+  journalEntryId: int("journalEntryId"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type PurchaseInvoice = typeof purchaseInvoices.$inferSelect;
+export type InsertPurchaseInvoice = typeof purchaseInvoices.$inferInsert;
+
+/**
+ * Supplier Payments
+ */
+export const supplierPayments = mysqlTable("supplierPayments", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  supplierId: int("supplierId").notNull(),
+  paymentNumber: varchar("paymentNumber", { length: 50 }).notNull(),
+  paymentDate: date("paymentDate").notNull(),
+  amount: int("amount").notNull(), // in fils
+  paymentMethod: mysqlEnum("paymentMethod", ["cash", "bank_transfer", "cheque", "card"]).notNull(),
+  accountId: int("accountId").notNull(), // Cash/Bank account
+  reference: varchar("reference", { length: 255 }),
+  notes: text("notes"),
+  journalEntryId: int("journalEntryId"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type SupplierPayment = typeof supplierPayments.$inferSelect;
+export type InsertSupplierPayment = typeof supplierPayments.$inferInsert;
