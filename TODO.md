@@ -342,3 +342,13 @@
 - [x] Add "Total Expenses" line after expenses section
 - [x] Show Net Profit calculation: Revenue - Cost of Sales - Expenses
 
+
+
+
+## Bug - VAT and Corporate Tax Pages 404 Error
+- [x] VAT Report page showing 404 error - FIXED
+- [x] Corporate Tax page showing 404 error - FIXED
+- [x] Check if routes exist in App.tsx - Routes were missing
+- [x] Create missing pages - Created VATReport.tsx and CorporateTaxReport.tsx
+- [x] Add proper navigation links - Added routes to App.tsx
+
