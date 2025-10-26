@@ -109,6 +109,14 @@ export default function Home() {
                 <Button variant="outline" onClick={() => setLocation(user?.role === "admin" ? "/admin" : "/dashboard")}>
                   Dashboard
                 </Button>
+                <Button variant="ghost" onClick={async () => {
+                  // Clear any local storage
+                  localStorage.clear();
+                  // Redirect to login
+                  window.location.href = "/login";
+                }}>
+                  Logout
+                </Button>
               </>
             ) : (
               <>

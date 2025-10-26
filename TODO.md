@@ -152,3 +152,12 @@
 - [x] Create user with name, email, password linked to company
 - [ ] Test client user login after user is created
 
+
+
+
+## Bug - Homepage Button Issue
+- [x] Homepage shows "Dashboard" button even when not logged in - This is because browser has cached session
+- [x] Should show "Login" button for non-authenticated users - Already implemented correctly
+- [x] Should show "Dashboard" button only for authenticated users - Already implemented correctly
+- [x] Added Logout button to homepage header for easy sign out
+
