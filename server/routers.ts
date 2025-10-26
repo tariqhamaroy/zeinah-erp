@@ -338,6 +338,27 @@ export const appRouter = router({
       .mutation(async ({ input, ctx }) => {
         const companyId = ctx.user.companyId!;
 
+        // Check for duplicate codes in the input
+        const codes = input.accounts.map(a => a.code);
+        const duplicatesInInput = codes.filter((code, index) => codes.indexOf(code) !== index);
+        if (duplicatesInInput.length > 0) {
+          throw new TRPCError({ 
+            code: "BAD_REQUEST", 
+            message: `Duplicate account codes in file: ${duplicatesInInput.join(", ")}` 
+          });
+        }
+
+        // Check for existing codes in database
+        const existingAccounts = await db.getAccountsByCompany(companyId);
+        const existingCodes = new Set(existingAccounts.map(a => a.code));
+        const duplicatesInDb = codes.filter(code => existingCodes.has(code));
+        if (duplicatesInDb.length > 0) {
+          throw new TRPCError({ 
+            code: "CONFLICT", 
+            message: `Account codes already exist: ${duplicatesInDb.join(", ")}` 
+          });
+        }
+
         const accountsToInsert = input.accounts.map((acc) => ({
           ...acc,
           companyId,

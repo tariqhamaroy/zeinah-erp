@@ -10,7 +10,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
-import { Plus, ArrowLeft } from "lucide-react";
+import { Plus, ArrowLeft, Upload } from "lucide-react";
+import * as XLSX from 'xlsx';
+import Papa from 'papaparse';
 
 export default function ChartOfAccounts() {
   const { user } = useAuth();
@@ -27,6 +29,16 @@ export default function ChartOfAccounts() {
 
   const { data: accounts, isLoading, refetch } = trpc.chartOfAccounts.list.useQuery();
 
+  const bulkCreateMutation = trpc.chartOfAccounts.bulkCreate.useMutation({
+    onSuccess: (data) => {
+      toast.success(`Successfully imported ${data.count} accounts`);
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
   const createMutation = trpc.chartOfAccounts.create.useMutation({
     onSuccess: () => {
       toast.success("Account created successfully");
@@ -42,6 +54,86 @@ export default function ChartOfAccounts() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     createMutation.mutate(formData);
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const data = event.target?.result;
+        let parsedData: any[] = [];
+
+        if (file.name.endsWith('.csv')) {
+          // Parse CSV
+          Papa.parse(data as string, {
+            header: true,
+            complete: (results) => {
+              parsedData = results.data;
+              processImportedData(parsedData);
+            },
+            error: (error: any) => {
+              toast.error(`CSV parsing error: ${error.message}`);
+            }
+          });
+        } else {
+          // Parse Excel
+          const workbook = XLSX.read(data, { type: 'binary' });
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          parsedData = XLSX.utils.sheet_to_json(worksheet);
+          processImportedData(parsedData);
+        }
+      } catch (error) {
+        toast.error('Failed to read file');
+      }
+    };
+
+    if (file.name.endsWith('.csv')) {
+      reader.readAsText(file);
+    } else {
+      reader.readAsBinaryString(file);
+    }
+
+    // Reset input
+    e.target.value = '';
+  };
+
+  const processImportedData = (data: any[]) => {
+    try {
+      const accounts = data
+        .filter(row => row['Account Code'] && row['Account Name']) // Filter out empty rows
+        .map(row => {
+          // Map category from Account Type
+          let category: "asset" | "liability" | "equity" | "revenue" | "expense" | "cost_of_sales" = "asset";
+          const accountType = String(row['Account Type'] || '').toLowerCase();
+          if (accountType.includes('liability')) category = 'liability';
+          else if (accountType.includes('equity')) category = 'equity';
+          else if (accountType.includes('revenue') || accountType.includes('income')) category = 'revenue';
+          else if (accountType.includes('expense') || accountType.includes('cost')) category = 'expense';
+
+          return {
+            code: String(row['Account Code']),
+            name: String(row['Account Name']),
+            category,
+            accountType: String(row['Category'] || row['Account Type'] || 'General'),
+            openingDebit: Math.round((parseFloat(row['Debit'] || 0) * 100)), // Convert to fils
+            openingCredit: Math.round((parseFloat(row['Credit'] || 0) * 100)), // Convert to fils
+          };
+        });
+
+      if (accounts.length === 0) {
+        toast.error('No valid accounts found in file');
+        return;
+      }
+
+      // Import accounts
+      bulkCreateMutation.mutate({ accounts });
+    } catch (error) {
+      toast.error('Failed to process imported data');
+    }
   };
 
   const formatAmount = (amount: number) => {
@@ -61,10 +153,24 @@ export default function ChartOfAccounts() {
               <p className="text-sm text-slate-600">Manage your account structure</p>
             </div>
           </div>
+          <div className="flex gap-2">
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button><Plus className="h-4 w-4 mr-2" />Add Account</Button>
+              </DialogTrigger>
+            </Dialog>
+            <Button variant="outline" onClick={() => document.getElementById('file-upload')?.click()}>
+              <Upload className="h-4 w-4 mr-2" />Import CSV/Excel
+            </Button>
+            <input 
+              id="file-upload" 
+              type="file" 
+              accept=".csv,.xlsx,.xls" 
+              className="hidden" 
+              onChange={handleFileUpload}
+            />
+          </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button><Plus className="h-4 w-4 mr-2" />Add Account</Button>
-            </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Create New Account</DialogTitle>

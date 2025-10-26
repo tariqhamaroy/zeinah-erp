@@ -196,3 +196,20 @@
 - [x] Fix redirect - Removed automatic redirect, now shows helpful message
 - [ ] Test login flow with real user
 
+
+
+
+## Feature Request - Chart of Accounts Import
+- [x] Add CSV and Excel import functionality for Chart of Accounts
+- [x] Ensure accounts are linked to companyId (no cross-client data)
+- [x] Validate no duplicate account codes within same company
+- [x] Import fields: code, name, category, type, opening balance (Dr/Cr)
+- [x] Add import UI to Chart of Accounts page
+- [x] Add validation and error handling for import
+- [x] Installed xlsx and papaparse libraries
+- [x] Added duplicate detection (in file and in database)
+- [x] Automatic category mapping from Account Type
+- [x] Opening balances converted to fils (smallest currency unit)
+- [ ] Test import with sample Excel file
+- [ ] Verify imported accounts reflect correctly in financial reports
+
