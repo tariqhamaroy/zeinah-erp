@@ -152,7 +152,7 @@ export default function CashReceipts() {
                       <SelectValue placeholder="Select account" />
                     </SelectTrigger>
                     <SelectContent>
-                      {cashAccounts.map((acc) => (
+                      {cashAccounts.map((acc: any) => (
                         <SelectItem key={acc.id} value={String(acc.id)}>
                           {acc.code} - {acc.name}
                         </SelectItem>
@@ -170,7 +170,7 @@ export default function CashReceipts() {
                       <SelectValue placeholder="Select account" />
                     </SelectTrigger>
                     <SelectContent>
-                      {revenueAccounts.map((acc) => (
+                      {revenueAccounts.map((acc: any) => (
                         <SelectItem key={acc.id} value={String(acc.id)}>
                           {acc.code} - {acc.name}
                         </SelectItem>

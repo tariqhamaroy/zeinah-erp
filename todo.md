@@ -162,3 +162,19 @@
 - [ ] Tax adjustments and corrections
 - [ ] FTA-compliant reporting formats
 
+
+
+
+## User Requested Enhancements
+- [x] Change Legal Type field to dropdown with UAE legal entity types
+- [x] Change Industry field to dropdown with standard industry classifications
+- [x] Build comprehensive Admin Portal with:
+  - [x] User management (view all users, change roles, activate/deactivate)
+  - [x] System-wide reports and analytics dashboard
+  - [x] Audit logs and activity tracking
+  - [x] System settings and configuration
+  - [x] Revenue/billing overview by subscription tier
+  - [x] Bulk operations (bulk approve, bulk notifications)
+  - [x] Company details view and edit
+  - [x] System health monitoring
+

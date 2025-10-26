@@ -11,6 +11,7 @@ import { vatRouter } from "./vatRouter";
 import { procurementRouter } from "./procurementRouter";
 import { inventoryRouter } from "./inventoryRouter";
 import { payrollRouter } from "./payrollRouter";
+import { advancedRouter } from "./advancedRouter";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -542,6 +543,7 @@ export const appRouter = router({
   // Inventory
   inventory: inventoryRouter,
   payroll: payrollRouter,
+  advanced: advancedRouter,
 
 });
 

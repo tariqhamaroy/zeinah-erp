@@ -758,3 +758,60 @@ export const employeeLoans = mysqlTable("employeeLoans", {
 
 export type EmployeeLoan = typeof employeeLoans.$inferSelect;
 export type InsertEmployeeLoan = typeof employeeLoans.$inferInsert;
+
+/**
+ * Bank Accounts
+ */
+export const bankAccounts = mysqlTable("bankAccounts", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  accountId: int("accountId").notNull(), // Link to Chart of Accounts
+  bankName: varchar("bankName", { length: 100 }).notNull(),
+  accountNumber: varchar("accountNumber", { length: 50 }).notNull(),
+  iban: varchar("iban", { length: 50 }),
+  currency: varchar("currency", { length: 3 }).default("AED").notNull(),
+  currentBalance: int("currentBalance").default(0).notNull(), // in fils
+  status: mysqlEnum("status", ["active", "inactive"]).default("active").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type BankAccount = typeof bankAccounts.$inferSelect;
+export type InsertBankAccount = typeof bankAccounts.$inferInsert;
+
+/**
+ * Bank Reconciliations
+ */
+export const bankReconciliations = mysqlTable("bankReconciliations", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  bankAccountId: int("bankAccountId").notNull(),
+  reconciliationNumber: varchar("reconciliationNumber", { length: 50 }).notNull(),
+  reconciliationDate: date("reconciliationDate").notNull(),
+  statementDate: date("statementDate").notNull(),
+  statementBalance: int("statementBalance").notNull(), // in fils
+  bookBalance: int("bookBalance").notNull(),
+  status: mysqlEnum("status", ["draft", "completed"]).default("draft").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  completedAt: timestamp("completedAt"),
+});
+
+export type BankReconciliation = typeof bankReconciliations.$inferSelect;
+export type InsertBankReconciliation = typeof bankReconciliations.$inferInsert;
+
+/**
+ * Bank Reconciliation Items
+ */
+export const bankReconciliationItems = mysqlTable("bankReconciliationItems", {
+  id: int("id").autoincrement().primaryKey(),
+  reconciliationId: int("reconciliationId").notNull(),
+  transactionType: mysqlEnum("transactionType", ["deposit_in_transit", "outstanding_check", "bank_charge", "bank_interest", "error"]).notNull(),
+  description: text("description").notNull(),
+  amount: int("amount").notNull(), // in fils
+  transactionDate: date("transactionDate").notNull(),
+  journalEntryId: int("journalEntryId"),
+  cleared: boolean("cleared").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type BankReconciliationItem = typeof bankReconciliationItems.$inferSelect;
+export type InsertBankReconciliationItem = typeof bankReconciliationItems.$inferInsert;
