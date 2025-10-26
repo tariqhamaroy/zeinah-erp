@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import bcrypt from "bcryptjs";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
@@ -552,7 +553,6 @@ export const appRouter = router({
           throw new TRPCError({ code: "CONFLICT", message: "Email already exists" });
         }
 
-        const bcrypt = await import("bcryptjs");
         const hashedPassword = await bcrypt.hash(input.password, 10);
 
         const userId = await db.createUser({
@@ -577,7 +577,6 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        const bcrypt = await import("bcryptjs");
         const hashedPassword = await bcrypt.hash(input.newPassword, 10);
         await db.updateUserPassword(input.userId, hashedPassword);
         return { success: true };

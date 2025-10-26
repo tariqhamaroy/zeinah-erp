@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import { eq, and, desc, asc, sql, gte, lte, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
@@ -856,7 +857,6 @@ export async function createUser(user: InsertUser) {
   // Hash password if provided
   let userData = { ...user };
   if (user.password) {
-    const bcrypt = require("bcryptjs");
     userData.password = await bcrypt.hash(user.password, 10);
   }
   

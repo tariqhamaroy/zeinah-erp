@@ -177,3 +177,12 @@
 - [x] Dashboard should only be accessible after login
 - [x] Remove authentication check from homepage header
 
+
+
+
+## Critical Bug - bcryptjs Dynamic Import Error
+- [x] Fix "Dynamic require of 'bcryptjs' is not supported" error
+- [x] Change all dynamic imports of bcryptjs to static imports
+- [x] Added static import to db.ts, routers.ts (authRouter.ts already had it)
+- [ ] Test user creation after fix
+
