@@ -258,3 +258,31 @@
 - [x] Show primary contact email for each company
 - [x] Make email clickable (mailto link) for easy contact
 
+
+
+
+## Feature Request - IFRS Professional Print Layout
+- [ ] Design professional print CSS for all financial reports
+- [ ] Add company header with logo and details to printed reports
+- [ ] Format reports according to IFRS standards
+- [ ] Add page numbers and date/time to printed reports
+- [ ] Ensure proper page breaks and formatting
+
+## Feature Request - Modern Tech Design for Client Portal
+- [ ] Redesign client dashboard with modern gradient backgrounds
+- [ ] Add glassmorphism effects like admin portal
+- [ ] Improve navigation and layout
+- [ ] Add smooth animations and transitions
+- [ ] Make UI more attractive and professional
+
+## Critical Feature - Subscription Tier-Based Access Control
+- [x] Implement feature restrictions based on subscription tier
+- [x] Basic tier: Dashboard, Chart of Accounts, Journal Entries, Trial Balance, Income Statement, Balance Sheet, Documents
+- [x] Primary tier: All Basic + Equity Statement, Cash Flow, VAT Report, Corporate Tax Report
+- [x] Premium tier: All Primary + Cash Receipts/Payments, Financial Ratios, Payroll
+- [x] Enterprise tier: All Premium + Procurement, Bank Reconciliation, Vendor Reconciliation, Accounts Receivable
+- [x] Created features.ts configuration file with tier hierarchy
+- [x] Updated DashboardLayout to show only available features
+- [ ] Test with different subscription tiers
+- [ ] Add upgrade prompts for locked features
+
