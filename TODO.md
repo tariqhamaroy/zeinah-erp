@@ -161,3 +161,11 @@
 - [x] Should show "Dashboard" button only for authenticated users - Already implemented correctly
 - [x] Added Logout button to homepage header for easy sign out
 
+
+
+
+## Critical Bug - Create User Role Error
+- [x] Fix role validation error when creating user
+- [x] Change role from "client" to valid option ("user")
+- [ ] Test user creation after fix
+

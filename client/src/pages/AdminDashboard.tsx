@@ -894,7 +894,7 @@ export default function AdminDashboard() {
                     email: newUserEmail,
                     password: newPassword,
                     companyId: selectedCompany.id,
-                    role: "client" as any
+                    role: "user"
                   });
                 }
               }}
