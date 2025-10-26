@@ -3,6 +3,9 @@ import { TRPCError } from "@trpc/server";
 import bcrypt from "bcryptjs";
 import { publicProcedure, router } from "./_core/trpc";
 import * as db from "./db";
+import { sdk } from "./_core/sdk";
+import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
+import { getSessionCookieOptions } from "./_core/cookies";
 
 export const authRouter = router({
   // Register new user
@@ -80,6 +83,17 @@ export const authRouter = router({
       // Update last signed in
       await db.updateUserLastSignIn(user.id);
 
+      // Create session token using openId (use email as fallback if no openId)
+      const sessionIdentifier = user.openId || user.email;
+      const sessionToken = await sdk.createSessionToken(sessionIdentifier, {
+        name: user.name || user.email,
+        expiresInMs: ONE_YEAR_MS,
+      });
+
+      // Set session cookie
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
+
       // Return user data (password excluded)
       const { password, ...userData } = user;
       return {
@@ -128,4 +142,21 @@ export const authRouter = router({
 
       return { success: true, message: "Password updated successfully" };
     }),
+
+  // Get current user (protected)
+  me: publicProcedure.query(async ({ ctx }) => {
+    if (!ctx.user) {
+      return null;
+    }
+    // Return user without password
+    const { password, ...userData } = ctx.user;
+    return userData;
+  }),
+
+  // Logout
+  logout: publicProcedure.mutation(async ({ ctx }) => {
+    // Clear session cookie
+    ctx.res.clearCookie(COOKIE_NAME);
+    return { success: true };
+  }),
 });

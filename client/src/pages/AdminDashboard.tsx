@@ -103,7 +103,7 @@ export default function AdminDashboard() {
   });
 
   if (!loading && (!isAuthenticated || user?.role !== "admin")) {
-    window.location.href = getLoginUrl();
+    window.location.href = "/login";
     return null;
   }
 

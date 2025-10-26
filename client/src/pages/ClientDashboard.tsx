@@ -32,7 +32,7 @@ export default function ClientDashboard() {
   );
 
   if (!loading && !isAuthenticated) {
-    window.location.href = getLoginUrl();
+    window.location.href = "/login";
     return null;
   }
 

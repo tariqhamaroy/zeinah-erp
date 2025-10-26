@@ -112,7 +112,7 @@ export default function Home() {
               </>
             ) : (
               <>
-                <Button variant="outline" onClick={() => window.location.href = getLoginUrl()}>
+                <Button variant="outline" onClick={() => setLocation("/login")}>
                   Login
                 </Button>
                 <Button onClick={() => setLocation("/register")}>Get Started</Button>

@@ -88,3 +88,18 @@
 - [ ] AWS Textract integration for OCR
 - [ ] Production deployment checklist
 
+
+
+
+## Critical Issues - Login Fix Summary
+- [x] Added session cookie creation in authRouter.login
+- [x] Updated SDK to handle email-based users (not just OAuth)
+- [x] Added missing auth.me and auth.logout endpoints
+- [x] Fixed OAuth redirects to use /login page
+- [ ] Debug remaining 404 error in login flow
+- [ ] Verify TRPC client is sending requests correctly
+
+
+
+- [ ] Replace placeholder logo with actual AFAQ Al Ain logo
+
