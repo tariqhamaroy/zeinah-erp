@@ -22,6 +22,27 @@
       "when": 1761490297922,
       "tag": "0002_aberrant_ronan",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1761492463090,
+      "tag": "0003_even_lifeguard",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1761492945440,
+      "tag": "0004_flat_baron_zemo",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1761493125467,
+      "tag": "0005_great_wolfpack",
+      "breakpoints": true
     }
   ]
 }

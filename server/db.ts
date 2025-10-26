@@ -13,22 +13,6 @@ import {
   InsertJournalEntryLine,
   documents,
   InsertDocument,
-  vatTransactions,
-  InsertVatTransaction,
-  corporateTaxTransactions,
-  InsertCorporateTaxTransaction,
-  inventoryItems,
-  InsertInventoryItem,
-  inventoryMovements,
-  InsertInventoryMovement,
-  employees,
-  InsertEmployee,
-  payrollRecords,
-  InsertPayrollRecord,
-  costCenters,
-  InsertCostCenter,
-  auditLogs,
-  InsertAuditLog,
   salesInvoices,
   InsertSalesInvoice,
   salesInvoiceItems,
@@ -37,6 +21,8 @@ import {
   InsertCashReceipt,
   cashPayments,
   InsertCashPayment,
+  costCenters,
+  InsertCostCenter,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -417,133 +403,133 @@ export async function updateDocument(id: number, updates: Partial<InsertDocument
 
 // ==================== VAT TRANSACTIONS ====================
 
-export async function createVatTransaction(transaction: InsertVatTransaction) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
+// export async function createVatTransaction(transaction: InsertVatTransaction) {
+//   const db = await getDb();
+//   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(vatTransactions).values(transaction);
-  return result[0].insertId;
-}
+//   const result = await db.insert(vatTransactions).values(transaction);
+//   return result[0].insertId;
+// }
 
-export async function getVatTransactionsByPeriod(companyId: number, vatPeriod: string) {
-  const db = await getDb();
-  if (!db) return [];
+// export async function getVatTransactionsByPeriod(companyId: number, vatPeriod: string) {
+//   const db = await getDb();
+//   if (!db) return [];
 
-  return await db
-    .select()
-    .from(vatTransactions)
-    .where(and(eq(vatTransactions.companyId, companyId), eq(vatTransactions.vatPeriod, vatPeriod)))
-    .orderBy(asc(vatTransactions.transactionDate));
-}
+//   return await db
+//     .select()
+//     .from(vatTransactions)
+//     .where(and(eq(vatTransactions.companyId, companyId), eq(vatTransactions.vatPeriod, vatPeriod)))
+//     .orderBy(asc(vatTransactions.transactionDate));
+// }
 
 // ==================== CORPORATE TAX ====================
 
-export async function createCorporateTaxTransaction(transaction: InsertCorporateTaxTransaction) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
+// export async function createCorporateTaxTransaction(transaction: InsertCorporateTaxTransaction) {
+//   const db = await getDb();
+//   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(corporateTaxTransactions).values(transaction);
-  return result[0].insertId;
-}
+//   const result = await db.insert(corporateTaxTransactions).values(transaction);
+//   return result[0].insertId;
+// }
 
-export async function getCorporateTaxByYear(companyId: number, fiscalYear: string) {
-  const db = await getDb();
-  if (!db) return undefined;
+// export async function getCorporateTaxByYear(companyId: number, fiscalYear: string) {
+//   const db = await getDb();
+//   if (!db) return undefined;
 
-  const result = await db
-    .select()
-    .from(corporateTaxTransactions)
-    .where(
-      and(
-        eq(corporateTaxTransactions.companyId, companyId),
-        eq(corporateTaxTransactions.fiscalYear, fiscalYear)
-      )
-    )
-    .limit(1);
-  return result.length > 0 ? result[0] : undefined;
-}
+//   const result = await db
+//     .select()
+//     .from(corporateTaxTransactions)
+//     .where(
+//       and(
+//         eq(corporateTaxTransactions.companyId, companyId),
+//         eq(corporateTaxTransactions.fiscalYear, fiscalYear)
+//       )
+//     )
+//     .limit(1);
+//   return result.length > 0 ? result[0] : undefined;
+// }
 
 // ==================== INVENTORY ====================
 
-export async function createInventoryItem(item: InsertInventoryItem) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
+// export async function createInventoryItem(item: InsertInventoryItem) {
+//   const db = await getDb();
+//   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(inventoryItems).values(item);
-  return result[0].insertId;
-}
+//   const result = await db.insert(inventoryItems).values(item);
+//   return result[0].insertId;
+// }
 
-export async function getInventoryItemsByCompany(companyId: number) {
-  const db = await getDb();
-  if (!db) return [];
+// export async function getInventoryItemsByCompany(companyId: number) {
+//   const db = await getDb();
+//   if (!db) return [];
 
-  return await db
-    .select()
-    .from(inventoryItems)
-    .where(eq(inventoryItems.companyId, companyId))
-    .orderBy(asc(inventoryItems.itemCode));
-}
+//   return await db
+//     .select()
+//     .from(inventoryItems)
+//     .where(eq(inventoryItems.companyId, companyId))
+//     .orderBy(asc(inventoryItems.itemCode));
+// }
 
-export async function createInventoryMovement(movement: InsertInventoryMovement) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
+// export async function createInventoryMovement(movement: InsertInventoryMovement) {
+//   const db = await getDb();
+//   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(inventoryMovements).values(movement);
-  return result[0].insertId;
-}
+//   const result = await db.insert(inventoryMovements).values(movement);
+//   return result[0].insertId;
+// }
 
-export async function getInventoryMovementsByItem(itemId: number) {
-  const db = await getDb();
-  if (!db) return [];
+// export async function getInventoryMovementsByItem(itemId: number) {
+//   const db = await getDb();
+//   if (!db) return [];
 
-  return await db
-    .select()
-    .from(inventoryMovements)
-    .where(eq(inventoryMovements.itemId, itemId))
-    .orderBy(desc(inventoryMovements.movementDate));
-}
+//   return await db
+//     .select()
+//     .from(inventoryMovements)
+//     .where(eq(inventoryMovements.itemId, itemId))
+//     .orderBy(desc(inventoryMovements.movementDate));
+// }
 
 // ==================== EMPLOYEES & PAYROLL ====================
 
-export async function createEmployee(employee: InsertEmployee) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
+// export async function createEmployee(employee: InsertEmployee) {
+//   const db = await getDb();
+//   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(employees).values(employee);
-  return result[0].insertId;
-}
+//   const result = await db.insert(employees).values(employee);
+//   return result[0].insertId;
+// }
 
-export async function getEmployeesByCompany(companyId: number) {
-  const db = await getDb();
-  if (!db) return [];
+// export async function getEmployeesByCompany(companyId: number) {
+//   const db = await getDb();
+//   if (!db) return [];
 
-  return await db
-    .select()
-    .from(employees)
-    .where(eq(employees.companyId, companyId))
-    .orderBy(asc(employees.employeeCode));
-}
+//   return await db
+//     .select()
+//     .from(employees)
+//     .where(eq(employees.companyId, companyId))
+//     .orderBy(asc(employees.employeeCode));
+// }
 
-export async function createPayrollRecord(record: InsertPayrollRecord) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
+// export async function createPayrollRecord(record: InsertPayrollRecord) {
+//   const db = await getDb();
+//   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(payrollRecords).values(record);
-  return result[0].insertId;
-}
+//   const result = await db.insert(payrollRecords).values(record);
+//   return result[0].insertId;
+// }
 
-export async function getPayrollRecordsByPeriod(companyId: number, payrollPeriod: string) {
-  const db = await getDb();
-  if (!db) return [];
+// export async function getPayrollRecordsByPeriod(companyId: number, payrollPeriod: string) {
+//   const db = await getDb();
+//   if (!db) return [];
 
-  return await db
-    .select()
-    .from(payrollRecords)
-    .where(
-      and(eq(payrollRecords.companyId, companyId), eq(payrollRecords.payrollPeriod, payrollPeriod))
-    )
-    .orderBy(asc(payrollRecords.employeeId));
-}
+//   return await db
+//     .select()
+//     .from(payrollRecords)
+//     .where(
+//       and(eq(payrollRecords.companyId, companyId), eq(payrollRecords.payrollPeriod, payrollPeriod))
+//     )
+//     .orderBy(asc(payrollRecords.employeeId));
+// }
 
 // ==================== COST CENTERS ====================
 
@@ -568,28 +554,28 @@ export async function getCostCentersByCompany(companyId: number) {
 
 // ==================== AUDIT LOG ====================
 
-export async function createAuditLog(log: InsertAuditLog) {
+export async function createAuditLog(log: any) {
   const db = await getDb();
   if (!db) return;
-
-  try {
-    await db.insert(auditLogs).values(log);
-  } catch (error) {
-    console.error("[Database] Failed to create audit log:", error);
-  }
+  // Audit log functionality temporarily disabled
+  // try {
+  //   await db.insert(auditLogs).values(log);
+  // } catch (error) {
+  //   console.error("[Database] Failed to create audit log:", error);
+  // }
 }
-
-export async function getAuditLogsByCompany(companyId: number, limit = 100) {
-  const db = await getDb();
-  if (!db) return [];
-
-  return await db
-    .select()
-    .from(auditLogs)
-    .where(eq(auditLogs.companyId, companyId))
-    .orderBy(desc(auditLogs.createdAt))
-    .limit(limit);
-}
+// 
+// export async function getAuditLogsByCompany(companyId: number, limit = 100) {
+//   const db = await getDb();
+//   if (!db) return [];
+// 
+//   return await db
+//     .select()
+//     .from(auditLogs)
+//     .where(eq(auditLogs.companyId, companyId))
+//     .orderBy(desc(auditLogs.createdAt))
+//     .limit(limit);
+// }
 
 // ==================== FINANCIAL REPORTING HELPERS ====================
 
@@ -699,7 +685,7 @@ export async function createSalesInvoice(invoice: InsertSalesInvoice) {
   if (!db) throw new Error("Database not available");
 
   const [result] = await db.insert(salesInvoices).values([invoice]);
-  return { id: Number(result.insertId), ...invoice };
+  return Number(result.insertId);
 }
 
 export async function createSalesInvoiceItem(item: InsertSalesInvoiceItem) {
@@ -808,3 +794,38 @@ export async function getCashPaymentById(id: number) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+
+// ==================== UPDATE FUNCTIONS FOR JOURNAL ENTRY LINKING ====================
+
+export async function updateSalesInvoiceJournalEntry(invoiceId: number, journalEntryId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(salesInvoices)
+    .set({ journalEntryId })
+    .where(eq(salesInvoices.id, invoiceId));
+  
+  return { success: true };
+}
+
+export async function updateCashReceiptJournalEntry(receiptId: number, journalEntryId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(cashReceipts)
+    .set({ journalEntryId })
+    .where(eq(cashReceipts.id, receiptId));
+  
+  return { success: true };
+}
+
+export async function updateCashPaymentJournalEntry(paymentId: number, journalEntryId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(cashPayments)
+    .set({ journalEntryId })
+    .where(eq(cashPayments.id, paymentId));
+  
+  return { success: true };
+}

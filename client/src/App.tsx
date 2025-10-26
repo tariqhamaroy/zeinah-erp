@@ -12,7 +12,8 @@ import ChartOfAccounts from "./pages/ChartOfAccounts";
 import JournalEntries from "./pages/JournalEntries";
 import CreateJournalEntry from "./pages/CreateJournalEntry";
 import Documents from "./pages/Documents";
-import Reports from "./pages/Reports";
+import Reports from "@/pages/Reports";
+import TaxCompliance from "@/pages/TaxCompliance";
 import SalesInvoices from "./pages/SalesInvoices";
 import CashReceipts from "./pages/CashReceipts";
 import CashPayments from "./pages/CashPayments";
@@ -31,6 +32,7 @@ function Router() {
       <Route path="/journal-entries/new" component={CreateJournalEntry} />
       <Route path="/documents" component={Documents} />
       <Route path="/reports" component={Reports} />
+      <Route path="/tax-compliance" component={TaxCompliance} />
       <Route path="/sales-invoices" component={SalesInvoices} />
       <Route path="/cash-receipts" component={CashReceipts} />
       <Route path="/cash-payments" component={CashPayments} />

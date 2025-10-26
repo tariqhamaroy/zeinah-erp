@@ -149,3 +149,16 @@
 - [x] Display AI-generated journal entry recommendations
 - [x] Allow users to approve and post AI-generated entries
 
+
+
+## Phase 6: UAE VAT & Tax Compliance
+- [ ] VAT transaction types (Standard 5%, Zero-rated 0%, Exempt, Out of Scope)
+- [ ] Reverse charge mechanism for imported services
+- [ ] Input VAT vs Output VAT tracking
+- [ ] Blocked input VAT handling
+- [ ] VAT Return Form 201 generation
+- [ ] VAT period management (monthly/quarterly)
+- [ ] Corporate Tax calculations (9% on profits above 375,000 AED)
+- [ ] Tax adjustments and corrections
+- [ ] FTA-compliant reporting formats
+
