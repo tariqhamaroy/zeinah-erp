@@ -1,11 +1,39 @@
-import { eq } from "drizzle-orm";
+import { eq, and, desc, asc, sql, gte, lte, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
-import { ENV } from './_core/env';
+import {
+  InsertUser,
+  users,
+  companies,
+  InsertCompany,
+  chartOfAccounts,
+  InsertChartOfAccount,
+  journalEntries,
+  InsertJournalEntry,
+  journalEntryLines,
+  InsertJournalEntryLine,
+  documents,
+  InsertDocument,
+  vatTransactions,
+  InsertVatTransaction,
+  corporateTaxTransactions,
+  InsertCorporateTaxTransaction,
+  inventoryItems,
+  InsertInventoryItem,
+  inventoryMovements,
+  InsertInventoryMovement,
+  employees,
+  InsertEmployee,
+  payrollRecords,
+  InsertPayrollRecord,
+  costCenters,
+  InsertCostCenter,
+  auditLogs,
+  InsertAuditLog,
+} from "../drizzle/schema";
+import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -17,6 +45,8 @@ export async function getDb() {
   }
   return _db;
 }
+
+// ==================== USER MANAGEMENT ====================
 
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) {
@@ -56,8 +86,12 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       values.role = user.role;
       updateSet.role = user.role;
     } else if (user.openId === ENV.ownerOpenId) {
-      values.role = 'admin';
-      updateSet.role = 'admin';
+      values.role = "admin";
+      updateSet.role = "admin";
+    }
+    if (user.companyId !== undefined) {
+      values.companyId = user.companyId;
+      updateSet.companyId = user.companyId;
     }
 
     if (!values.lastSignedIn) {
@@ -79,14 +113,536 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot get user: database not available");
-    return undefined;
-  }
+  if (!db) return undefined;
 
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
-
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getUserById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getUsersByCompany(companyId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(users).where(eq(users.companyId, companyId));
+}
+
+export async function getAllUsers() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(users).orderBy(desc(users.createdAt));
+}
+
+// ==================== COMPANY MANAGEMENT ====================
+
+export async function createCompany(company: InsertCompany) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(companies).values(company);
+  return result[0].insertId;
+}
+
+export async function getCompanyById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(companies).where(eq(companies.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getCompanyByTradeLicense(tradeLicenseNo: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db
+    .select()
+    .from(companies)
+    .where(eq(companies.tradeLicenseNo, tradeLicenseNo))
+    .limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getAllCompanies() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(companies).orderBy(desc(companies.createdAt));
+}
+
+export async function updateCompany(id: number, updates: Partial<InsertCompany>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(companies).set(updates).where(eq(companies.id, id));
+}
+
+export async function getCompaniesByStatus(status: "pending" | "active" | "suspended" | "cancelled") {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(companies)
+    .where(eq(companies.subscriptionStatus, status))
+    .orderBy(desc(companies.createdAt));
+}
+
+// ==================== CHART OF ACCOUNTS ====================
+
+export async function createAccount(account: InsertChartOfAccount) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(chartOfAccounts).values(account);
+  return result[0].insertId;
+}
+
+export async function bulkCreateAccounts(accounts: InsertChartOfAccount[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(chartOfAccounts).values(accounts);
+}
+
+export async function getAccountsByCompany(companyId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(chartOfAccounts)
+    .where(eq(chartOfAccounts.companyId, companyId))
+    .orderBy(asc(chartOfAccounts.code));
+}
+
+export async function getAccountById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(chartOfAccounts).where(eq(chartOfAccounts.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getAccountByCode(companyId: number, code: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db
+    .select()
+    .from(chartOfAccounts)
+    .where(and(eq(chartOfAccounts.companyId, companyId), eq(chartOfAccounts.code, code)))
+    .limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateAccount(id: number, updates: Partial<InsertChartOfAccount>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(chartOfAccounts).set(updates).where(eq(chartOfAccounts.id, id));
+}
+
+export async function getAccountsByCategory(
+  companyId: number,
+  category: "asset" | "liability" | "equity" | "revenue" | "expense" | "cost_of_sales"
+) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(chartOfAccounts)
+    .where(and(eq(chartOfAccounts.companyId, companyId), eq(chartOfAccounts.category, category)))
+    .orderBy(asc(chartOfAccounts.code));
+}
+
+// ==================== JOURNAL ENTRIES ====================
+
+export async function createJournalEntry(entry: InsertJournalEntry) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(journalEntries).values(entry);
+  return result[0].insertId;
+}
+
+export async function createJournalEntryLines(lines: InsertJournalEntryLine[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(journalEntryLines).values(lines);
+}
+
+export async function getJournalEntryById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(journalEntries).where(eq(journalEntries.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getJournalEntryLines(journalEntryId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(journalEntryLines)
+    .where(eq(journalEntryLines.journalEntryId, journalEntryId))
+    .orderBy(asc(journalEntryLines.lineNumber));
+}
+
+export async function getJournalEntriesByCompany(companyId: number, limit = 100) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(journalEntries)
+    .where(eq(journalEntries.companyId, companyId))
+    .orderBy(desc(journalEntries.entryDate))
+    .limit(limit);
+}
+
+export async function getJournalEntriesByDateRange(
+  companyId: number,
+  startDate: Date,
+  endDate: Date
+) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(journalEntries)
+    .where(
+      and(
+        eq(journalEntries.companyId, companyId),
+        gte(journalEntries.entryDate, startDate),
+        lte(journalEntries.entryDate, endDate),
+        eq(journalEntries.status, "posted")
+      )
+    )
+    .orderBy(asc(journalEntries.entryDate));
+}
+
+export async function updateJournalEntry(id: number, updates: Partial<InsertJournalEntry>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(journalEntries).set(updates).where(eq(journalEntries.id, id));
+}
+
+export async function getNextJournalEntryNumber(companyId: number, year: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(journalEntries)
+    .where(
+      and(
+        eq(journalEntries.companyId, companyId),
+        sql`YEAR(${journalEntries.entryDate}) = ${year}`
+      )
+    );
+
+  const count = result[0]?.count || 0;
+  return `JE-${year}-${String(count + 1).padStart(6, "0")}`;
+}
+
+// ==================== DOCUMENTS & OCR ====================
+
+export async function createDocument(document: InsertDocument) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(documents).values(document);
+  return result[0].insertId;
+}
+
+export async function getDocumentById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(documents).where(eq(documents.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getDocumentsByCompany(companyId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(documents)
+    .where(eq(documents.companyId, companyId))
+    .orderBy(desc(documents.createdAt));
+}
+
+export async function getPendingOCRDocuments(companyId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(documents)
+    .where(and(eq(documents.companyId, companyId), eq(documents.ocrStatus, "pending")))
+    .orderBy(asc(documents.createdAt));
+}
+
+export async function updateDocument(id: number, updates: Partial<InsertDocument>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(documents).set(updates).where(eq(documents.id, id));
+}
+
+// ==================== VAT TRANSACTIONS ====================
+
+export async function createVatTransaction(transaction: InsertVatTransaction) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(vatTransactions).values(transaction);
+  return result[0].insertId;
+}
+
+export async function getVatTransactionsByPeriod(companyId: number, vatPeriod: string) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(vatTransactions)
+    .where(and(eq(vatTransactions.companyId, companyId), eq(vatTransactions.vatPeriod, vatPeriod)))
+    .orderBy(asc(vatTransactions.transactionDate));
+}
+
+// ==================== CORPORATE TAX ====================
+
+export async function createCorporateTaxTransaction(transaction: InsertCorporateTaxTransaction) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(corporateTaxTransactions).values(transaction);
+  return result[0].insertId;
+}
+
+export async function getCorporateTaxByYear(companyId: number, fiscalYear: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db
+    .select()
+    .from(corporateTaxTransactions)
+    .where(
+      and(
+        eq(corporateTaxTransactions.companyId, companyId),
+        eq(corporateTaxTransactions.fiscalYear, fiscalYear)
+      )
+    )
+    .limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// ==================== INVENTORY ====================
+
+export async function createInventoryItem(item: InsertInventoryItem) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(inventoryItems).values(item);
+  return result[0].insertId;
+}
+
+export async function getInventoryItemsByCompany(companyId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(inventoryItems)
+    .where(eq(inventoryItems.companyId, companyId))
+    .orderBy(asc(inventoryItems.itemCode));
+}
+
+export async function createInventoryMovement(movement: InsertInventoryMovement) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(inventoryMovements).values(movement);
+  return result[0].insertId;
+}
+
+export async function getInventoryMovementsByItem(itemId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(inventoryMovements)
+    .where(eq(inventoryMovements.itemId, itemId))
+    .orderBy(desc(inventoryMovements.movementDate));
+}
+
+// ==================== EMPLOYEES & PAYROLL ====================
+
+export async function createEmployee(employee: InsertEmployee) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(employees).values(employee);
+  return result[0].insertId;
+}
+
+export async function getEmployeesByCompany(companyId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(employees)
+    .where(eq(employees.companyId, companyId))
+    .orderBy(asc(employees.employeeCode));
+}
+
+export async function createPayrollRecord(record: InsertPayrollRecord) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(payrollRecords).values(record);
+  return result[0].insertId;
+}
+
+export async function getPayrollRecordsByPeriod(companyId: number, payrollPeriod: string) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(payrollRecords)
+    .where(
+      and(eq(payrollRecords.companyId, companyId), eq(payrollRecords.payrollPeriod, payrollPeriod))
+    )
+    .orderBy(asc(payrollRecords.employeeId));
+}
+
+// ==================== COST CENTERS ====================
+
+export async function createCostCenter(costCenter: InsertCostCenter) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(costCenters).values(costCenter);
+  return result[0].insertId;
+}
+
+export async function getCostCentersByCompany(companyId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(costCenters)
+    .where(eq(costCenters.companyId, companyId))
+    .orderBy(asc(costCenters.code));
+}
+
+// ==================== AUDIT LOG ====================
+
+export async function createAuditLog(log: InsertAuditLog) {
+  const db = await getDb();
+  if (!db) return;
+
+  try {
+    await db.insert(auditLogs).values(log);
+  } catch (error) {
+    console.error("[Database] Failed to create audit log:", error);
+  }
+}
+
+export async function getAuditLogsByCompany(companyId: number, limit = 100) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(auditLogs)
+    .where(eq(auditLogs.companyId, companyId))
+    .orderBy(desc(auditLogs.createdAt))
+    .limit(limit);
+}
+
+// ==================== FINANCIAL REPORTING HELPERS ====================
+
+/**
+ * Get account balances for a specific period
+ * This is the foundation for Trial Balance and other reports
+ */
+export async function getAccountBalances(
+  companyId: number,
+  startDate: Date,
+  endDate: Date
+) {
+  const db = await getDb();
+  if (!db) return [];
+
+  // Get all accounts for the company
+  const accounts = await getAccountsByCompany(companyId);
+
+  // Get all posted journal entry lines for the period
+  const entries = await db
+    .select({
+      accountId: journalEntryLines.accountId,
+      debit: journalEntryLines.debit,
+      credit: journalEntryLines.credit,
+    })
+    .from(journalEntryLines)
+    .innerJoin(journalEntries, eq(journalEntries.id, journalEntryLines.journalEntryId))
+    .where(
+      and(
+        eq(journalEntries.companyId, companyId),
+        gte(journalEntries.entryDate, startDate),
+        lte(journalEntries.entryDate, endDate),
+        eq(journalEntries.status, "posted")
+      )
+    );
+
+  // Calculate balances
+  const balanceMap = new Map<number, { debit: number; credit: number }>();
+
+  for (const entry of entries) {
+    const current = balanceMap.get(entry.accountId) || { debit: 0, credit: 0 };
+    current.debit += entry.debit;
+    current.credit += entry.credit;
+    balanceMap.set(entry.accountId, current);
+  }
+
+  // Combine with account details and opening balances
+  return accounts.map((account) => {
+    const balance = balanceMap.get(account.id) || { debit: 0, credit: 0 };
+    const totalDebit = account.openingDebit + balance.debit;
+    const totalCredit = account.openingCredit + balance.credit;
+    const netBalance = totalDebit - totalCredit;
+
+    return {
+      ...account,
+      periodDebit: balance.debit,
+      periodCredit: balance.credit,
+      totalDebit,
+      totalCredit,
+      netBalance,
+    };
+  });
+}
+
