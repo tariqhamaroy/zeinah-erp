@@ -35,6 +35,9 @@ export default function AdminDashboard() {
   const [newTier, setNewTier] = useState<"basic" | "primary" | "premium" | "enterprise">("basic");
   const [paymentAmount, setPaymentAmount] = useState("");
   const [paymentStatus, setPaymentStatus] = useState<"paid" | "unpaid" | "overdue" | "partial">("paid");
+  const [showPasswordDialog, setShowPasswordDialog] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [newPassword, setNewPassword] = useState("");
 
   const { data: companies, isLoading: companiesLoading, refetch: refetchCompanies } = trpc.company.listAll.useQuery(undefined, {
     enabled: isAuthenticated && user?.role === "admin",
@@ -83,6 +86,9 @@ export default function AdminDashboard() {
     onSuccess: () => {
       toast.success("Password reset successfully");
       refetchUsers();
+      setShowPasswordDialog(false);
+      setSelectedUser(null);
+      setNewPassword("");
     },
     onError: (error) => {
       toast.error(error.message);
@@ -478,7 +484,10 @@ export default function AdminDashboard() {
                               </DropdownMenuTrigger>
                               <DropdownMenuContent className="bg-slate-800 border-white/20">
                                 <DropdownMenuItem 
-                                  onClick={() => resetPasswordMutation.mutate({ userId: u.id, newPassword: "newpassword123" })}
+                                  onClick={() => {
+                                    setSelectedUser(u);
+                                    setShowPasswordDialog(true);
+                                  }}
                                   className="text-white hover:bg-white/10"
                                 >
                                   Reset Password
@@ -733,6 +742,57 @@ export default function AdminDashboard() {
               className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600"
             >
               Update Payment
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Password Reset Dialog */}
+      <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
+        <DialogContent className="bg-gradient-to-br from-slate-900 to-slate-800 border-white/20 text-white">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-teal-400 to-cyan-400 bg-clip-text text-transparent">
+              Reset Password
+            </DialogTitle>
+            <DialogDescription className="text-gray-300">
+              Set a new password for {selectedUser?.name || selectedUser?.email}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="newPassword" className="text-gray-200">New Password</Label>
+              <Input
+                id="newPassword"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Enter new password (min 6 characters)"
+                className="bg-white/10 border-white/20 text-white"
+              />
+              <p className="text-sm text-gray-400">Password must be at least 6 characters long</p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowPasswordDialog(false)} className="border-white/20 text-white hover:bg-white/10">
+              Cancel
+            </Button>
+            <Button 
+              onClick={() => {
+                if (!newPassword || newPassword.length < 6) {
+                  toast.error("Password must be at least 6 characters");
+                  return;
+                }
+                if (selectedUser) {
+                  resetPasswordMutation.mutate({ 
+                    userId: selectedUser.id, 
+                    newPassword 
+                  });
+                }
+              }}
+              disabled={!newPassword || newPassword.length < 6}
+              className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600"
+            >
+              Reset Password
             </Button>
           </DialogFooter>
         </DialogContent>

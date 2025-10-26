@@ -126,3 +126,19 @@
 - [x] Auto-login after registration with session cookie
 - [x] Test complete client registration and login flow - READY FOR TESTING
 
+
+
+
+## Critical Bug - Login Page Not Visible
+- [x] Investigate why login page is not showing - LOGIN PAGE IS VISIBLE
+- [x] Check routing configuration - WORKING
+- [x] Verify Login.tsx component is properly exported - WORKING
+- [x] Test login page accessibility - WORKING
+
+## Feature Request - Existing Clients Need Passwords
+- [x] Verify admin password reset function is working
+- [x] Add "Set Initial Password" option in admin portal - Password Reset Dialog Added
+- [x] Admin can now set custom passwords for existing users
+- [ ] Add bulk password reset for existing clients (optional future enhancement)
+- [ ] Send password reset emails to existing clients (optional future enhancement)
+
