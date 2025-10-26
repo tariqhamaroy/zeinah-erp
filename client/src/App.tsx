@@ -19,6 +19,7 @@ import CashReceipts from "./pages/CashReceipts";
 import CashPayments from "./pages/CashPayments";
 import Procurement from "./pages/Procurement";
 import Inventory from "./pages/Inventory";
+import Payroll from "./pages/Payroll";
 
 function Router() {
   return (
@@ -40,6 +41,7 @@ function Router() {
       <Route path="/cash-payments" component={CashPayments} />
       <Route path="/procurement" component={Procurement} />
       <Route path="/inventory" component={Inventory} />
+      <Route path="/payroll" component={Payroll} />
       
       {/* Admin routes */}
       <Route path="/admin" component={AdminDashboard} />

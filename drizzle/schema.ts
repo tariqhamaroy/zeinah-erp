@@ -658,3 +658,103 @@ export const stockAdjustmentItems = mysqlTable("stockAdjustmentItems", {
 
 export type StockAdjustmentItem = typeof stockAdjustmentItems.$inferSelect;
 export type InsertStockAdjustmentItem = typeof stockAdjustmentItems.$inferInsert;
+
+/**
+ * Employees
+ */
+export const employees = mysqlTable("employees", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  employeeCode: varchar("employeeCode", { length: 50 }).notNull(),
+  firstName: varchar("firstName", { length: 100 }).notNull(),
+  lastName: varchar("lastName", { length: 100 }).notNull(),
+  email: varchar("email", { length: 320 }),
+  phone: varchar("phone", { length: 50 }),
+  department: varchar("department", { length: 100 }),
+  position: varchar("position", { length: 100 }),
+  hireDate: date("hireDate").notNull(),
+  terminationDate: date("terminationDate"),
+  basicSalary: int("basicSalary").notNull(), // in fils
+  housingAllowance: int("housingAllowance").default(0).notNull(),
+  transportAllowance: int("transportAllowance").default(0).notNull(),
+  otherAllowances: int("otherAllowances").default(0).notNull(),
+  status: mysqlEnum("status", ["active", "inactive", "terminated"]).default("active").notNull(),
+  bankName: varchar("bankName", { length: 100 }),
+  bankAccountNumber: varchar("bankAccountNumber", { length: 50 }),
+  iban: varchar("iban", { length: 50 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Employee = typeof employees.$inferSelect;
+export type InsertEmployee = typeof employees.$inferInsert;
+
+/**
+ * Payroll Runs
+ */
+export const payrollRuns = mysqlTable("payrollRuns", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  payrollNumber: varchar("payrollNumber", { length: 50 }).notNull(),
+  periodStart: date("periodStart").notNull(),
+  periodEnd: date("periodEnd").notNull(),
+  paymentDate: date("paymentDate").notNull(),
+  totalGrossSalary: int("totalGrossSalary").notNull(), // in fils
+  totalDeductions: int("totalDeductions").notNull(),
+  totalNetSalary: int("totalNetSalary").notNull(),
+  status: mysqlEnum("status", ["draft", "processed", "paid"]).default("draft").notNull(),
+  journalEntryId: int("journalEntryId"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  processedAt: timestamp("processedAt"),
+});
+
+export type PayrollRun = typeof payrollRuns.$inferSelect;
+export type InsertPayrollRun = typeof payrollRuns.$inferInsert;
+
+/**
+ * Payroll Items (individual employee payroll in a run)
+ */
+export const payrollItems = mysqlTable("payrollItems", {
+  id: int("id").autoincrement().primaryKey(),
+  payrollRunId: int("payrollRunId").notNull(),
+  employeeId: int("employeeId").notNull(),
+  basicSalary: int("basicSalary").notNull(), // in fils
+  housingAllowance: int("housingAllowance").default(0).notNull(),
+  transportAllowance: int("transportAllowance").default(0).notNull(),
+  otherAllowances: int("otherAllowances").default(0).notNull(),
+  overtimePay: int("overtimePay").default(0).notNull(),
+  grossSalary: int("grossSalary").notNull(),
+  
+  // Deductions
+  absenceDeduction: int("absenceDeduction").default(0).notNull(),
+  lateDeduction: int("lateDeduction").default(0).notNull(),
+  loanDeduction: int("loanDeduction").default(0).notNull(),
+  otherDeductions: int("otherDeductions").default(0).notNull(),
+  totalDeductions: int("totalDeductions").notNull(),
+  
+  netSalary: int("netSalary").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type PayrollItem = typeof payrollItems.$inferSelect;
+export type InsertPayrollItem = typeof payrollItems.$inferInsert;
+
+/**
+ * Employee Loans
+ */
+export const employeeLoans = mysqlTable("employeeLoans", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  employeeId: int("employeeId").notNull(),
+  loanNumber: varchar("loanNumber", { length: 50 }).notNull(),
+  loanAmount: int("loanAmount").notNull(), // in fils
+  installmentAmount: int("installmentAmount").notNull(),
+  remainingBalance: int("remainingBalance").notNull(),
+  loanDate: date("loanDate").notNull(),
+  status: mysqlEnum("status", ["active", "paid", "cancelled"]).default("active").notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type EmployeeLoan = typeof employeeLoans.$inferSelect;
+export type InsertEmployeeLoan = typeof employeeLoans.$inferInsert;
