@@ -1,0 +1,11 @@
+{
+  "query": "SELECT u.id, u.name, u.email, u.role, u.\"companyId\", c.name as company_name, c.\"subscriptionTier\", c.\"subscriptionStatus\"\nFROM users u\nLEFT JOIN companies c ON u.\"companyId\" = c.id\nWHERE u.email = 'gihad.hussain@yahoo.com';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute SELECT u.id, u.name, u.email, u.role, u.\"companyId\", c.name as company_name, c.\"subscriptionTier\", c.\"subscriptionStatus\"\nFROM users u\nLEFT JOIN companies c ON u.\"companyId\" = c.id\nWHERE u.email = 'gihad.hussain@yahoo.com';",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; check the manual that corresponds to your TiDB version for the right syntax to use line 1 column 51 near \"\"companyId\", c.name as company_name, c.\"subscriptionTier\", c.\"subscriptionStatus\"",
+    "FROM users u",
+    "LEFT JOIN companies c ON u.\"companyId\" = c.id",
+    "WHERE u.email = 'gihad.hussain@yahoo.com'\""
+  ]
+}

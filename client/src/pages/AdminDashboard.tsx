@@ -396,8 +396,9 @@ export default function AdminDashboard() {
                   <Table>
                     <TableHeader className="bg-white/5">
                       <TableRow className="border-white/20 hover:bg-white/5">
-                        <TableHead className="text-gray-200">Company</TableHead>
-                        <TableHead className="text-gray-200">Subscription</TableHead>
+                                <TableHead className="text-gray-200">Name</TableHead>
+                        <TableHead className="text-gray-200">Email</TableHead>
+                        <TableHead className="text-gray-200">Tier</TableHead>
                         <TableHead className="text-gray-200">Status</TableHead>
                         <TableHead className="text-gray-200">Payment</TableHead>
                         <TableHead className="text-gray-200">Amount</TableHead>
@@ -408,6 +409,15 @@ export default function AdminDashboard() {
                       {companies?.map((company) => (
                         <TableRow key={company.id} className="border-white/10 hover:bg-white/5">
                           <TableCell className="text-white font-medium">{company.name}</TableCell>
+                          <TableCell className="text-gray-300">
+                            {company.email ? (
+                              <a href={`mailto:${company.email}`} className="hover:text-teal-400 transition-colors">
+                                {company.email}
+                              </a>
+                            ) : (
+                              <span className="text-gray-500">No email</span>
+                            )}
+                          </TableCell>
                           <TableCell>
                             <Badge className={
                               company.subscriptionTier === "enterprise" ? "bg-gradient-to-r from-amber-500 to-orange-500" :

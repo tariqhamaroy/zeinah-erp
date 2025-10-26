@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, Download, Printer } from "lucide-react";
 import { toast } from "sonner";
 
-type ReportType = "trial_balance" | "income_statement" | "balance_sheet" | "cash_flow";
+type ReportType = "trial_balance" | "income_statement" | "balance_sheet" | "equity_statement" | "cash_flow";
 
 export default function Reports() {
   const [reportType, setReportType] = useState<ReportType>("trial_balance");
@@ -19,6 +19,7 @@ export default function Reports() {
   const { data: trialBalance } = trpc.reports.trialBalance.useQuery({ startDate, endDate });
   const { data: incomeStatement } = trpc.reports.incomeStatement.useQuery({ startDate, endDate });
   const { data: balanceSheet } = trpc.reports.balanceSheet.useQuery({ asOfDate: endDate });
+  const { data: equityStatement } = trpc.reports.equityStatement.useQuery({ startDate, endDate });
   const { data: cashFlow } = trpc.reports.cashFlow.useQuery({ startDate, endDate });
 
   const handlePrint = () => {
@@ -81,6 +82,7 @@ export default function Reports() {
                   <SelectItem value="trial_balance">Trial Balance</SelectItem>
                   <SelectItem value="income_statement">Income Statement</SelectItem>
                   <SelectItem value="balance_sheet">Balance Sheet</SelectItem>
+                  <SelectItem value="equity_statement">Equity Statement</SelectItem>
                   <SelectItem value="cash_flow">Cash Flow Statement</SelectItem>
                 </SelectContent>
               </Select>
@@ -90,10 +92,11 @@ export default function Reports() {
       </Card>
 
       <Tabs value={reportType} onValueChange={(value) => setReportType(value as ReportType)}>
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="trial_balance">Trial Balance</TabsTrigger>
           <TabsTrigger value="income_statement">Income Statement</TabsTrigger>
           <TabsTrigger value="balance_sheet">Balance Sheet</TabsTrigger>
+          <TabsTrigger value="equity_statement">Equity</TabsTrigger>
           <TabsTrigger value="cash_flow">Cash Flow</TabsTrigger>
         </TabsList>
 
@@ -307,64 +310,65 @@ export default function Reports() {
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                {/* Operating Activities */}
+                {/* Cash Account Summary */}
                 <div>
-                  <h3 className="font-semibold text-lg mb-2">Cash Flow from Operating Activities</h3>
+                  <h3 className="font-semibold text-lg mb-2">Cash and Bank Accounts</h3>
                   <table className="w-full text-sm">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="py-2 px-4 text-left">Account</th>
+                        <th className="py-2 px-4 text-right">Opening Balance</th>
+                        <th className="py-2 px-4 text-right">Inflow</th>
+                        <th className="py-2 px-4 text-right">Outflow</th>
+                        <th className="py-2 px-4 text-right">Closing Balance</th>
+                      </tr>
+                    </thead>
                     <tbody>
-                      {cashFlow?.operating?.map((item: any, idx: number) => (
+                      {cashFlow?.cashAccounts?.map((account: any, idx: number) => (
                         <tr key={idx} className="border-b">
-                          <td className="py-2">{item.description}</td>
-                          <td className="py-2 text-right">{item.amount.toFixed(2)}</td>
+                          <td className="py-2 px-4">{account.accountName}</td>
+                          <td className="py-2 px-4 text-right">{account.opening.toFixed(2)}</td>
+                          <td className="py-2 px-4 text-right text-green-600">{account.inflow.toFixed(2)}</td>
+                          <td className="py-2 px-4 text-right text-red-600">{account.outflow.toFixed(2)}</td>
+                          <td className="py-2 px-4 text-right font-semibold">{account.closing.toFixed(2)}</td>
                         </tr>
                       ))}
-                      <tr className="font-semibold">
-                        <td className="py-2">Net Cash from Operating Activities</td>
-                        <td className="py-2 text-right">{cashFlow?.totalOperating?.toFixed(2) || "0.00"}</td>
+                      <tr className="font-bold border-t-2 border-gray-300 bg-gray-50">
+                        <td className="py-2 px-4">Total</td>
+                        <td className="py-2 px-4 text-right">{cashFlow?.totalOpening?.toFixed(2) || "0.00"}</td>
+                        <td className="py-2 px-4 text-right text-green-600">{cashFlow?.totalInflow?.toFixed(2) || "0.00"}</td>
+                        <td className="py-2 px-4 text-right text-red-600">{cashFlow?.totalOutflow?.toFixed(2) || "0.00"}</td>
+                        <td className="py-2 px-4 text-right">{cashFlow?.totalClosing?.toFixed(2) || "0.00"}</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
 
-                {/* Investing Activities */}
-                <div>
-                  <h3 className="font-semibold text-lg mb-2">Cash Flow from Investing Activities</h3>
+                {/* Summary */}
+                <div className="bg-gray-50 p-4 rounded-lg">
                   <table className="w-full text-sm">
                     <tbody>
-                      {cashFlow?.investing?.map((item: any, idx: number) => (
-                        <tr key={idx} className="border-b">
-                          <td className="py-2">{item.description}</td>
-                          <td className="py-2 text-right">{item.amount.toFixed(2)}</td>
-                        </tr>
-                      ))}
-                      <tr className="font-semibold">
-                        <td className="py-2">Net Cash from Investing Activities</td>
-                        <td className="py-2 text-right">{cashFlow?.totalInvesting?.toFixed(2) || "0.00"}</td>
+                      <tr className="border-b">
+                        <td className="py-2">Opening Cash Balance</td>
+                        <td className="py-2 text-right font-semibold">{cashFlow?.totalOpening?.toFixed(2) || "0.00"}</td>
                       </tr>
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Financing Activities */}
-                <div>
-                  <h3 className="font-semibold text-lg mb-2">Cash Flow from Financing Activities</h3>
-                  <table className="w-full text-sm">
-                    <tbody>
-                      {cashFlow?.financing?.map((item: any, idx: number) => (
-                        <tr key={idx} className="border-b">
-                          <td className="py-2">{item.description}</td>
-                          <td className="py-2 text-right">{item.amount.toFixed(2)}</td>
-                        </tr>
-                      ))}
-                      <tr className="font-semibold">
-                        <td className="py-2">Net Cash from Financing Activities</td>
-                        <td className="py-2 text-right">{cashFlow?.totalFinancing?.toFixed(2) || "0.00"}</td>
+                      <tr className="border-b">
+                        <td className="py-2 text-green-600">Total Cash Inflow</td>
+                        <td className="py-2 text-right font-semibold text-green-600">+{cashFlow?.totalInflow?.toFixed(2) || "0.00"}</td>
+                      </tr>
+                      <tr className="border-b">
+                        <td className="py-2 text-red-600">Total Cash Outflow</td>
+                        <td className="py-2 text-right font-semibold text-red-600">-{cashFlow?.totalOutflow?.toFixed(2) || "0.00"}</td>
                       </tr>
                       <tr className="font-bold border-t-2 border-gray-300">
-                        <td className="py-2">Net Increase / (Decrease) in Cash</td>
+                        <td className="py-2">Net Cash Change</td>
                         <td className={`py-2 text-right ${(cashFlow?.netCashChange || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                           {cashFlow?.netCashChange?.toFixed(2) || "0.00"}
                         </td>
+                      </tr>
+                      <tr className="font-bold">
+                        <td className="py-2">Closing Cash Balance</td>
+                        <td className="py-2 text-right">{cashFlow?.totalClosing?.toFixed(2) || "0.00"}</td>
                       </tr>
                     </tbody>
                   </table>

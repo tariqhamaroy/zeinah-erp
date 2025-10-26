@@ -232,3 +232,29 @@
 - [x] All reports now calculate: Total = Opening Balance + Transactions
 - [ ] Test reports with imported chart of accounts
 
+
+
+
+## Bug - Missing Equity Statement Report
+- [x] Add Equity Statement to reports menu - Backend ready
+- [x] Create Equity Statement report endpoint (reports.equityStatement)
+- [x] Show equity accounts with opening balances and changes
+- [ ] Add Equity Statement to client UI
+
+## Bug - Cash Flow Statement Showing Zero
+- [x] Investigate why Cash Flow Statement shows zero amounts - Was not implemented
+- [x] Fix Cash Flow calculation to include opening balances
+- [x] Implemented proper cash flow with opening, inflow, outflow, closing
+- [x] Cash accounts filtered by category (cash/bank)
+- [ ] Update Cash Flow UI to show new data structure
+
+## Bug - Enterprise Tier Functions Not Showing
+- [ ] Check what functions should be available for Enterprise tier
+- [ ] Verify user gihad.hussain@yahoo.com subscription tier
+- [ ] Enable Enterprise features for appropriate users
+
+## Feature Request - Add Emails to Company List
+- [x] Add user email column to Companies table in admin portal
+- [x] Show primary contact email for each company
+- [x] Make email clickable (mailto link) for easy contact
+

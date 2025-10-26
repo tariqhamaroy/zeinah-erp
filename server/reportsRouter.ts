@@ -246,29 +246,144 @@ export const reportsRouter = router({
       };
     }),
 
+  equityStatement: protectedProcedure
+    .input(z.object({
+      startDate: z.string(),
+      endDate: z.string(),
+    }))
+    .query(async ({ input, ctx }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+
+      const companyId = ctx.user.companyId;
+      if (!companyId) throw new Error("User not associated with a company");
+
+      const accountsList = await db
+        .select()
+        .from(chartOfAccounts)
+        .where(eq(chartOfAccounts.companyId, companyId));
+
+      const getAccountBalance = async (accountId: number) => {
+        const account = accountsList.find(a => a.id === accountId);
+        const openingDebit = Number(account?.openingDebit || 0);
+        const openingCredit = Number(account?.openingCredit || 0);
+
+        const lines = await db
+          .select()
+          .from(journalEntryLines)
+          .innerJoin(journalEntries, eq(journalEntryLines.journalEntryId, journalEntries.id))
+          .where(
+            and(
+              eq(journalEntryLines.accountId, accountId),
+              gte(journalEntries.entryDate, new Date(input.startDate)),
+              lte(journalEntries.entryDate, new Date(input.endDate))
+            )
+          );
+
+        const transactionDebit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.debit), 0);
+        const transactionCredit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.credit), 0);
+        
+        return {
+          opening: (openingCredit - openingDebit) / 100,
+          changes: (transactionCredit - transactionDebit) / 100,
+          closing: ((openingCredit + transactionCredit) - (openingDebit + transactionDebit)) / 100
+        };
+      };
+
+      const equityAccounts = await Promise.all(
+        accountsList
+          .filter(acc => acc.category === "equity")
+          .map(async (acc) => ({
+            accountId: acc.id,
+            accountName: acc.name,
+            ...await getAccountBalance(acc.id)
+          }))
+      );
+
+      const totalOpening = equityAccounts.reduce((sum, item) => sum + item.opening, 0);
+      const totalChanges = equityAccounts.reduce((sum, item) => sum + item.changes, 0);
+      const totalClosing = equityAccounts.reduce((sum, item) => sum + item.closing, 0);
+
+      return {
+        equityAccounts,
+        totalOpening,
+        totalChanges,
+        totalClosing,
+      };
+    }),
+
   cashFlow: protectedProcedure
     .input(z.object({
       startDate: z.string(),
       endDate: z.string(),
     }))
     .query(async ({ input, ctx }) => {
-      // Simplified cash flow statement
-      // In production, this would be more complex with indirect method calculations
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+
+      const companyId = ctx.user.companyId;
+      if (!companyId) throw new Error("User not associated with a company");
+
+      // Get all accounts
+      const accountsList = await db
+        .select()
+        .from(chartOfAccounts)
+        .where(eq(chartOfAccounts.companyId, companyId));
+
+      // Get cash accounts (Banks and Cash category)
+      const cashAccounts = accountsList.filter(acc => 
+        acc.category?.toLowerCase().includes('cash') || 
+        acc.category?.toLowerCase().includes('bank')
+      );
+
+      // Calculate cash flow for each cash account
+      const getAccountCashFlow = async (accountId: number) => {
+        const account = accountsList.find(a => a.id === accountId);
+        const openingDebit = Number(account?.openingDebit || 0);
+        const openingCredit = Number(account?.openingCredit || 0);
+
+        const lines = await db
+          .select()
+          .from(journalEntryLines)
+          .innerJoin(journalEntries, eq(journalEntryLines.journalEntryId, journalEntries.id))
+          .where(
+            and(
+              eq(journalEntryLines.accountId, accountId),
+              gte(journalEntries.entryDate, new Date(input.startDate)),
+              lte(journalEntries.entryDate, new Date(input.endDate))
+            )
+          );
+
+        const transactionDebit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.debit), 0);
+        const transactionCredit = lines.reduce((sum, line) => sum + Number(line.journalEntryLines.credit), 0);
+        
+        return {
+          opening: (openingDebit - openingCredit) / 100,
+          inflow: transactionDebit / 100,
+          outflow: transactionCredit / 100,
+          closing: ((openingDebit + transactionDebit) - (openingCredit + transactionCredit)) / 100
+        };
+      };
+
+      const cashFlows = await Promise.all(
+        cashAccounts.map(async (acc) => ({
+          accountName: acc.name,
+          ...await getAccountCashFlow(acc.id)
+        }))
+      );
+
+      const totalOpening = cashFlows.reduce((sum, cf) => sum + cf.opening, 0);
+      const totalInflow = cashFlows.reduce((sum, cf) => sum + cf.inflow, 0);
+      const totalOutflow = cashFlows.reduce((sum, cf) => sum + cf.outflow, 0);
+      const totalClosing = cashFlows.reduce((sum, cf) => sum + cf.closing, 0);
+
       return {
-        operating: [
-          { description: "Cash receipts from customers", amount: 0 },
-          { description: "Cash paid to suppliers", amount: 0 },
-        ],
-        investing: [
-          { description: "Purchase of fixed assets", amount: 0 },
-        ],
-        financing: [
-          { description: "Proceeds from loans", amount: 0 },
-        ],
-        totalOperating: 0,
-        totalInvesting: 0,
-        totalFinancing: 0,
-        netCashChange: 0,
+        cashAccounts: cashFlows,
+        totalOpening,
+        totalInflow,
+        totalOutflow,
+        netCashChange: totalInflow - totalOutflow,
+        totalClosing,
       };
     }),
 });
