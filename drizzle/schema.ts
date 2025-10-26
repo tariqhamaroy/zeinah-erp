@@ -577,3 +577,84 @@ export const supplierPayments = mysqlTable("supplierPayments", {
 
 export type SupplierPayment = typeof supplierPayments.$inferSelect;
 export type InsertSupplierPayment = typeof supplierPayments.$inferInsert;
+
+/**
+ * Inventory Items
+ */
+export const inventoryItems = mysqlTable("inventoryItems", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  itemCode: varchar("itemCode", { length: 50 }).notNull(),
+  itemName: varchar("itemName", { length: 255 }).notNull(),
+  description: text("description"),
+  category: varchar("category", { length: 100 }),
+  unit: varchar("unit", { length: 50 }).default("pcs").notNull(), // pcs, kg, liter, etc.
+  costPrice: int("costPrice").default(0).notNull(), // in fils
+  sellingPrice: int("sellingPrice").default(0).notNull(), // in fils
+  reorderLevel: int("reorderLevel").default(0).notNull(),
+  currentStock: int("currentStock").default(0).notNull(),
+  inventoryAccountId: int("inventoryAccountId"), // Link to CoA
+  cogsAccountId: int("cogsAccountId"), // Cost of Goods Sold account
+  status: mysqlEnum("status", ["active", "inactive"]).default("active").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type InventoryItem = typeof inventoryItems.$inferSelect;
+export type InsertInventoryItem = typeof inventoryItems.$inferInsert;
+
+/**
+ * Stock Movements (for tracking all inventory changes)
+ */
+export const stockMovements = mysqlTable("stockMovements", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  itemId: int("itemId").notNull(),
+  movementType: mysqlEnum("movementType", ["purchase", "sale", "adjustment", "transfer"]).notNull(),
+  quantity: int("quantity").notNull(), // Positive for inbound, negative for outbound
+  unitCost: int("unitCost").default(0).notNull(), // in fils
+  totalCost: int("totalCost").default(0).notNull(), // in fils
+  referenceType: varchar("referenceType", { length: 50 }), // "purchase_invoice", "sales_invoice", "adjustment"
+  referenceId: int("referenceId"),
+  movementDate: date("movementDate").notNull(),
+  notes: text("notes"),
+  journalEntryId: int("journalEntryId"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type StockMovement = typeof stockMovements.$inferSelect;
+export type InsertStockMovement = typeof stockMovements.$inferInsert;
+
+/**
+ * Stock Adjustments (for manual corrections)
+ */
+export const stockAdjustments = mysqlTable("stockAdjustments", {
+  id: int("id").autoincrement().primaryKey(),
+  companyId: int("companyId").notNull(),
+  adjustmentNumber: varchar("adjustmentNumber", { length: 50 }).notNull(),
+  adjustmentDate: date("adjustmentDate").notNull(),
+  adjustmentType: mysqlEnum("adjustmentType", ["increase", "decrease"]).notNull(),
+  reason: text("reason"),
+  status: mysqlEnum("status", ["draft", "posted"]).default("draft").notNull(),
+  journalEntryId: int("journalEntryId"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type StockAdjustment = typeof stockAdjustments.$inferSelect;
+export type InsertStockAdjustment = typeof stockAdjustments.$inferInsert;
+
+/**
+ * Stock Adjustment Items
+ */
+export const stockAdjustmentItems = mysqlTable("stockAdjustmentItems", {
+  id: int("id").autoincrement().primaryKey(),
+  adjustmentId: int("adjustmentId").notNull(),
+  itemId: int("itemId").notNull(),
+  quantity: int("quantity").notNull(),
+  unitCost: int("unitCost").notNull(), // in fils
+  totalCost: int("totalCost").notNull(), // in fils
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type StockAdjustmentItem = typeof stockAdjustmentItems.$inferSelect;
+export type InsertStockAdjustmentItem = typeof stockAdjustmentItems.$inferInsert;
