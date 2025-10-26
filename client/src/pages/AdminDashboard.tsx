@@ -13,11 +13,21 @@ import {
   UserCheck, UserX, Shield, TrendingUp, FileText, Settings
 } from "lucide-react";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function AdminDashboard() {
   const { user, isAuthenticated, loading } = useAuth();
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("overview");
+  const [selectedCompany, setSelectedCompany] = useState<any>(null);
+  const [showTierDialog, setShowTierDialog] = useState(false);
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
+  const [newTier, setNewTier] = useState<"basic" | "primary" | "premium" | "enterprise">("basic");
+  const [paymentAmount, setPaymentAmount] = useState("");
+  const [paymentStatus, setPaymentStatus] = useState<"paid" | "unpaid" | "overdue" | "partial">("paid");
 
   const { data: companies, isLoading: companiesLoading, refetch: refetchCompanies } = trpc.company.listAll.useQuery(undefined, {
     enabled: isAuthenticated && user?.role === "admin",
@@ -31,6 +41,61 @@ export default function AdminDashboard() {
     onSuccess: () => {
       toast.success("Subscription approved successfully");
       refetchCompanies();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const changeTierMutation = trpc.company.changeTier.useMutation({
+    onSuccess: () => {
+      toast.success("Subscription tier updated successfully");
+      refetchCompanies();
+      setShowTierDialog(false);
+      setSelectedCompany(null);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const updatePaymentMutation = trpc.company.updatePayment.useMutation({
+    onSuccess: () => {
+      toast.success("Payment updated successfully");
+      refetchCompanies();
+      setShowPaymentDialog(false);
+      setSelectedCompany(null);
+      setPaymentAmount("");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const resetPasswordMutation = trpc.user.resetPassword.useMutation({
+    onSuccess: () => {
+      toast.success("Password reset successfully");
+      refetchUsers();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const changeRoleMutation = trpc.user.changeRole.useMutation({
+    onSuccess: () => {
+      toast.success("User role updated successfully");
+      refetchUsers();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const toggleStatusMutation = trpc.user.toggleStatus.useMutation({
+    onSuccess: () => {
+      toast.success("User status updated successfully");
+      refetchUsers();
     },
     onError: (error) => {
       toast.error(error.message);
@@ -71,6 +136,59 @@ export default function AdminDashboard() {
       tier,
       startDate: new Date(),
     });
+  };
+
+  const handleChangeTier = (company: any) => {
+    setSelectedCompany(company);
+    setNewTier(company.subscriptionTier);
+    setShowTierDialog(true);
+  };
+
+  const handleUpdatePayment = (company: any) => {
+    setSelectedCompany(company);
+    setPaymentAmount(company.amountPaid?.toString() || "");
+    setPaymentStatus(company.paymentStatus || "unpaid");
+    setShowPaymentDialog(true);
+  };
+
+  const confirmChangeTier = () => {
+    if (selectedCompany) {
+      changeTierMutation.mutate({
+        companyId: selectedCompany.id,
+        tier: newTier,
+      });
+    }
+  };
+
+  const confirmUpdatePayment = () => {
+    if (selectedCompany && paymentAmount) {
+      updatePaymentMutation.mutate({
+        companyId: selectedCompany.id,
+        amountPaid: parseFloat(paymentAmount),
+        paymentStatus,
+      });
+    }
+  };
+
+  const handleResetPassword = (userId: number) => {
+    if (confirm("Are you sure you want to reset this user's password? A new temporary password will be generated.")) {
+      resetPasswordMutation.mutate({ userId, newPassword: "TempPass123!" });
+      toast.info("Temporary password: TempPass123!");
+    }
+  };
+
+  const handleChangeRole = (userId: number, currentRole: string) => {
+    const newRole = currentRole === "admin" ? "client" : "admin";
+    if (confirm(`Are you sure you want to change this user's role to ${newRole}?`)) {
+      changeRoleMutation.mutate({ userId, role: newRole as "admin" | "client" });
+    }
+  };
+
+  const handleToggleStatus = (userId: number, currentStatus: string) => {
+    const newStatus = currentStatus === "active" ? "inactive" : "active";
+    if (confirm(`Are you sure you want to ${newStatus === "active" ? "activate" : "deactivate"} this user?`)) {
+      toggleStatusMutation.mutate({ userId, status: newStatus as "active" | "inactive" });
+    }
   };
 
   return (
@@ -224,10 +342,10 @@ export default function AdminDashboard() {
                       <TableHead>Company Name</TableHead>
                       <TableHead>Trade License</TableHead>
                       <TableHead>Industry</TableHead>
-                      <TableHead>Legal Type</TableHead>
                       <TableHead>Subscription</TableHead>
+                      <TableHead>Payment</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead>Created</TableHead>
+                      <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -236,8 +354,19 @@ export default function AdminDashboard() {
                         <TableCell className="font-semibold">{company.name}</TableCell>
                         <TableCell>{company.tradeLicenseNo}</TableCell>
                         <TableCell className="capitalize">{company.industry?.replace(/_/g, " ") || "-"}</TableCell>
-                        <TableCell className="capitalize">{company.legalStructure?.replace(/_/g, " ") || "-"}</TableCell>
                         <TableCell><span className="capitalize">{company.subscriptionTier}</span></TableCell>
+                        <TableCell>
+                          <div className="text-sm">
+                            <div>AED {(company.amountPaid || 0) / 100}</div>
+                            <Badge variant="outline" className={
+                              company.paymentStatus === "paid" ? "text-green-600" :
+                              company.paymentStatus === "partial" ? "text-yellow-600" :
+                              "text-red-600"
+                            }>
+                              {company.paymentStatus}
+                            </Badge>
+                          </div>
+                        </TableCell>
                         <TableCell>
                           <Badge className={
                             company.subscriptionStatus === "active" ? "bg-green-500" :
@@ -247,7 +376,16 @@ export default function AdminDashboard() {
                             {company.subscriptionStatus}
                           </Badge>
                         </TableCell>
-                        <TableCell>{new Date(company.createdAt).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            <Button size="sm" variant="outline" onClick={() => handleChangeTier(company)}>
+                              Change Tier
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => handleUpdatePayment(company)}>
+                              Update Payment
+                            </Button>
+                          </div>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -288,10 +426,21 @@ export default function AdminDashboard() {
                         <TableCell className="capitalize">{u.loginMethod || "N/A"}</TableCell>
                         <TableCell>{new Date(u.lastSignedIn).toLocaleDateString()}</TableCell>
                         <TableCell>
-                          <Button size="sm" variant="outline">
-                            <Shield className="h-3 w-3 mr-1" />
-                            Manage
-                          </Button>
+                          <div className="flex gap-2">
+                            <Button size="sm" variant="outline" onClick={() => handleResetPassword(u.id)}>
+                              Reset Password
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => handleChangeRole(u.id, u.role)}>
+                              {u.role === "admin" ? "Make Client" : "Make Admin"}
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              variant={u.isActive ? "destructive" : "default"}
+                              onClick={() => handleToggleStatus(u.id, u.isActive ? "active" : "inactive")}
+                            >
+                              {u.isActive ? "Deactivate" : "Activate"}
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -487,6 +636,79 @@ export default function AdminDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Change Tier Dialog */}
+      <Dialog open={showTierDialog} onOpenChange={setShowTierDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change Subscription Tier</DialogTitle>
+            <DialogDescription>
+              Update subscription tier for {selectedCompany?.name}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Select New Tier</Label>
+              <Select value={newTier} onValueChange={(v: any) => setNewTier(v)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="basic">Basic</SelectItem>
+                  <SelectItem value="primary">Primary</SelectItem>
+                  <SelectItem value="premium">Premium</SelectItem>
+                  <SelectItem value="enterprise">Enterprise</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowTierDialog(false)}>Cancel</Button>
+            <Button onClick={confirmChangeTier}>Update Tier</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Update Payment Dialog */}
+      <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Update Payment</DialogTitle>
+            <DialogDescription>
+              Record payment for {selectedCompany?.name}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Amount Paid (AED)</Label>
+              <Input
+                type="number"
+                value={paymentAmount}
+                onChange={(e) => setPaymentAmount(e.target.value)}
+                placeholder="0.00"
+              />
+            </div>
+            <div>
+              <Label>Payment Status</Label>
+              <Select value={paymentStatus} onValueChange={(v: any) => setPaymentStatus(v)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="paid">Paid</SelectItem>
+                  <SelectItem value="partial">Partial</SelectItem>
+                  <SelectItem value="unpaid">Unpaid</SelectItem>
+                  <SelectItem value="overdue">Overdue</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowPaymentDialog(false)}>Cancel</Button>
+            <Button onClick={confirmUpdatePayment}>Record Payment</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

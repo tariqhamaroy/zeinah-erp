@@ -868,6 +868,8 @@ export async function updateUserLastSignIn(userId: number) {
     .where(eq(users.id, userId));
 }
 
+// ==================== USER MANAGEMENT ====================
+
 export async function updateUserPassword(userId: number, hashedPassword: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -886,3 +888,30 @@ export async function updateUserStatus(userId: number, isActive: number) {
     .where(eq(users.id, userId));
 }
 
+export async function updateUserRole(userId: number, role: "user" | "admin" | "client_admin"): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(users).set({ role }).where(eq(users.id, userId));
+}
+
+// ==================== SUBSCRIPTION MANAGEMENT ====================
+
+export async function updateSubscriptionTier(companyId: number, tier: "basic" | "primary" | "premium" | "enterprise"): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(companies).set({ subscriptionTier: tier }).where(eq(companies.id, companyId));
+}
+
+export async function updateSubscriptionPayment(companyId: number, amountPaid: number, paymentStatus: "paid" | "unpaid" | "overdue" | "partial", outstandingBalance?: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(companies).set({ 
+    amountPaid,
+    paymentStatus,
+    lastPaymentDate: new Date(),
+    ...(outstandingBalance !== undefined && { outstandingBalance }),
+  }).where(eq(companies.id, companyId));
+}

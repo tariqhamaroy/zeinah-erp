@@ -1,0 +1,90 @@
+# Zeinah ERP - Project TODO
+
+## Phase 1: Database Schema & Authentication ✅
+- [x] Create 31 database tables (PostgreSQL/Drizzle ORM)
+- [x] Implement email/password authentication with bcrypt
+- [x] Add role-based access control (admin/client/accountant)
+- [x] User-company linking via companyId
+
+## Phase 2: Company Registration & Branding ✅
+- [x] Company registration with UAE-specific dropdowns (Legal Type, Industry)
+- [x] Professional homepage with Zeinah ERP branding
+- [x] Multi-tier subscription system (Basic/Primary/Premium/Enterprise)
+- [x] Payment tracking fields in companies table
+
+## Phase 3: Core Accounting Features ✅
+- [x] Chart of Accounts management
+- [x] Journal Entry system with auto-validation (Dr = Cr)
+- [x] Client Dashboard
+- [x] Admin Dashboard with 6 tabs
+
+## Phase 4: Transaction Modules ✅
+- [x] Sales Invoices with line items and VAT calculation
+- [x] Cash Receipts with automatic journal entries
+- [x] Cash Payments with automatic journal entries
+- [x] All transactions auto-create balanced journal entries
+
+## Phase 5: AI/OCR Document Processing ✅
+- [x] AI service infrastructure (backend)
+- [x] Document upload and processing endpoints
+- [x] Automatic journal entry generation from documents
+
+## Phase 6: Financial Reports ✅
+- [x] Trial Balance (IFRS-compliant)
+- [x] Income Statement (P&L)
+- [x] Balance Sheet
+- [x] Cash Flow Statement
+
+## Phase 7: UAE Tax Compliance ✅
+- [x] VAT Return (Form 201) generation
+- [x] VAT transaction tracking (standard, zero-rated, exempt, reverse charge)
+- [x] Corporate Tax calculation (9% above AED 375k)
+- [x] Tax Compliance UI with tabs
+
+## Phase 8: Procurement Module ✅
+- [x] Supplier management
+- [x] Purchase Orders
+- [x] Purchase Invoices with automatic journal entries
+- [x] Supplier Payments with automatic journal entries
+
+## Phase 9: Inventory Management ✅
+- [x] Inventory items master data
+- [x] Stock movements tracking
+- [x] Stock adjustments with automatic journal entries
+- [x] Inventory valuation reports
+- [x] COGS calculation
+
+## Phase 10: Payroll Management ✅
+- [x] Employee master data with salary components
+- [x] Payroll run processing
+- [x] Employee loans with automatic deductions
+- [x] Automatic journal entry creation for payroll
+
+## Phase 11: Admin Portal Enhancement (IN PROGRESS)
+- [x] Add user management functions to db.ts
+- [x] Add subscription management functions to db.ts
+- [x] Add admin API endpoints for user management (resetPassword, changeRole, toggleStatus)
+- [x] Add admin API endpoints for subscription management (changeTier, updatePayment)
+- [x] Update AdminDashboard UI with action buttons for Companies tab
+- [x] Update AdminDashboard UI with action buttons for Users tab
+- [x] Add dialogs for tier changes and payment updates
+- [ ] Fix TypeScript errors in CashReceipts.tsx
+- [ ] Fix TypeScript error in CashPayments.tsx
+- [ ] Add client password reset flow (ForgotPassword.tsx page)
+- [ ] Add admin ability to view/edit client accounting data
+- [ ] Test complete admin workflow end-to-end
+- [ ] Final testing and documentation
+
+## Known Issues
+- [ ] CashReceipts.tsx: Property 'list' does not exist on transaction router
+- [ ] CashReceipts.tsx: accountId field mismatch in mutation input
+- [ ] CashPayments.tsx: Parameter 'acc' implicitly has 'any' type
+
+## Deployment Preparation
+- [ ] Environment variables configuration for AWS
+- [ ] Database migration scripts
+- [ ] S3 bucket setup for document storage
+- [ ] CloudFront CDN configuration
+- [ ] AWS Textract integration for OCR
+- [ ] Production deployment checklist
+

@@ -173,6 +173,39 @@ export const appRouter = router({
 
         return { success: true };
       }),
+
+    // Admin: Change subscription tier
+    changeTier: adminProcedure
+      .input(
+        z.object({
+          companyId: z.number(),
+          tier: z.enum(["basic", "primary", "premium", "enterprise"]),
+        })
+      )
+      .mutation(async ({ input }) => {
+        await db.updateSubscriptionTier(input.companyId, input.tier);
+        return { success: true };
+      }),
+
+    // Admin: Update payment
+    updatePayment: adminProcedure
+      .input(
+        z.object({
+          companyId: z.number(),
+          amountPaid: z.number(),
+          paymentStatus: z.enum(["paid", "unpaid", "overdue", "partial"]),
+          outstandingBalance: z.number().optional(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        await db.updateSubscriptionPayment(
+          input.companyId,
+          input.amountPaid,
+          input.paymentStatus,
+          input.outstandingBalance
+        );
+        return { success: true };
+      }),
   }),
 
   // Chart of Accounts Management
@@ -455,6 +488,94 @@ export const appRouter = router({
       .input(z.object({ companyId: z.number() }))
       .query(async ({ input }) => {
         return await db.getUsersByCompany(input.companyId);
+      }),
+
+    // Admin: Create user for a company
+    create: adminProcedure
+      .input(
+        z.object({
+          name: z.string().min(1),
+          email: z.string().email(),
+          password: z.string().min(6),
+          companyId: z.number(),
+          role: z.enum(["user", "admin", "client_admin"]).default("user"),
+        })
+      )
+      .mutation(async ({ input }) => {
+        // Check if email already exists
+        const existing = await db.getUserByEmail(input.email);
+        if (existing) {
+          throw new TRPCError({ code: "CONFLICT", message: "Email already exists" });
+        }
+
+        const bcrypt = await import("bcryptjs");
+        const hashedPassword = await bcrypt.hash(input.password, 10);
+
+        const userId = await db.createUser({
+          name: input.name,
+          email: input.email,
+          password: hashedPassword,
+          companyId: input.companyId,
+          role: input.role,
+          loginMethod: "email",
+          isActive: 1,
+        });
+
+        return { success: true, userId };
+      }),
+
+    // Admin: Reset user password
+    resetPassword: adminProcedure
+      .input(
+        z.object({
+          userId: z.number(),
+          newPassword: z.string().min(6),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const bcrypt = await import("bcryptjs");
+        const hashedPassword = await bcrypt.hash(input.newPassword, 10);
+        await db.updateUserPassword(input.userId, hashedPassword);
+        return { success: true };
+      }),
+
+    // Admin: Change user role
+    changeRole: adminProcedure
+      .input(
+        z.object({
+          userId: z.number(),
+          role: z.enum(["user", "admin", "client_admin"]),
+        })
+      )
+      .mutation(async ({ input }) => {
+        await db.updateUserRole(input.userId, input.role);
+        return { success: true };
+      }),
+
+    // Admin: Activate/Deactivate user
+    updateStatus: adminProcedure
+      .input(
+        z.object({
+          userId: z.number(),
+          isActive: z.number().min(0).max(1),
+        })
+      )
+      .mutation(async ({ input }) => {
+        await db.updateUserStatus(input.userId, input.isActive);
+        return { success: true };
+      }),
+
+    // Admin: Toggle user status (active/inactive)
+    toggleStatus: adminProcedure
+      .input(
+        z.object({
+          userId: z.number(),
+          status: z.enum(["active", "inactive"]),
+        })
+      )
+      .mutation(async ({ input }) => {
+        await db.updateUserStatus(input.userId, input.status === "active" ? 1 : 0);
+        return { success: true };
       }),
   }),
 

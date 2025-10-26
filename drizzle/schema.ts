@@ -45,6 +45,13 @@ export const companies = mysqlTable("companies", {
   subscriptionStartDate: timestamp("subscriptionStartDate"),
   subscriptionEndDate: timestamp("subscriptionEndDate"),
   
+  // Payment tracking
+  subscriptionAmount: int("subscriptionAmount").default(0).notNull(), // Monthly subscription amount in fils
+  amountPaid: int("amountPaid").default(0).notNull(), // Total amount paid in fils
+  outstandingBalance: int("outstandingBalance").default(0).notNull(), // Outstanding balance in fils
+  paymentStatus: mysqlEnum("paymentStatus", ["paid", "unpaid", "overdue", "partial"]).default("unpaid").notNull(),
+  lastPaymentDate: timestamp("lastPaymentDate"),
+  
   // Financial settings
   financialYearStart: varchar("financialYearStart", { length: 5 }), // MM-DD format
   vatPeriod: mysqlEnum("vatPeriod", ["monthly", "quarterly"]).default("quarterly"),

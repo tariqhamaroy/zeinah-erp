@@ -194,3 +194,19 @@
 - [ ] Add client data management in admin portal
 - [ ] Fix user-company relationship so users can access their company data
 
+
+## Admin Portal Completion Tasks (User Requested)
+- [ ] Add user creation functionality for companies (admin can create users for any company)
+- [ ] Add password reset management (admin can reset user passwords)
+- [ ] Add client account data management (admin can view/edit company accounting data)
+- [ ] Activate user role change functionality
+- [ ] Activate user deactivation/activation functionality
+- [ ] Add bulk approval operations
+- [ ] Add system-wide search functionality
+- [ ] Test all admin functions end-to-end
+- [ ] Add client self-service password reset functionality (forgot password flow)
+- [ ] Add admin function to change company subscription tier
+- [ ] Add admin function to manage payment status (paid/unpaid/overdue)
+- [ ] Add payment tracking and invoice generation for subscriptions
+- [ ] Add payment amount tracking (amount paid, outstanding balance)
+- [ ] Add payment history log for each company
