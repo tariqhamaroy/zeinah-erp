@@ -523,8 +523,8 @@ export default function AdminDashboard() {
                             </Badge>
                           </TableCell>
                           <TableCell>
-                            <Badge variant={u.status === "active" ? "default" : "secondary"}>
-                              {u.status}
+                            <Badge variant={u.isActive ? "default" : "secondary"}>
+                              {u.isActive ? "Active" : "Inactive"}
                             </Badge>
                           </TableCell>
                           <TableCell>
@@ -545,16 +545,16 @@ export default function AdminDashboard() {
                                   Reset Password
                                 </DropdownMenuItem>
                                 <DropdownMenuItem 
-                                  onClick={() => changeRoleMutation.mutate({ userId: u.id, role: u.role === "admin" ? "client" : "admin" })}
+                                  onClick={() => changeRoleMutation.mutate({ userId: u.id, role: u.role === "admin" ? "user" : "admin" })}
                                   className="text-white hover:bg-white/10"
                                 >
                                   Change Role
                                 </DropdownMenuItem>
                                 <DropdownMenuItem 
-                                  onClick={() => toggleStatusMutation.mutate({ userId: u.id })}
+                                  onClick={() => toggleStatusMutation.mutate({ userId: u.id, status: u.isActive ? "inactive" : "active" })}
                                   className="text-white hover:bg-white/10"
                                 >
-                                  {u.status === "active" ? "Deactivate" : "Activate"}
+                                  {u.isActive ? "Deactivate" : "Activate"}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -664,7 +664,7 @@ export default function AdminDashboard() {
                             </p>
                           </div>
                           <Button
-                            onClick={() => approveMutation.mutate({ companyId: company.id })}
+                            onClick={() => approveMutation.mutate({ companyId: company.id, tier: "basic" })}
                             className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
                           >
                             <CheckCircle className="w-4 h-4 mr-2" />

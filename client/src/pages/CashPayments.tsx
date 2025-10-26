@@ -12,7 +12,7 @@ import { toast } from "sonner";
 export default function CashPayments() {
   const [showForm, setShowForm] = useState(false);
   const { data: payments, refetch } = trpc.cashPayment.list.useQuery();
-  const { data: accounts } = trpc.account.list.useQuery();
+  const { data: accounts } = trpc.chartOfAccounts.list.useQuery();
   const createPayment = trpc.cashPayment.create.useMutation({
     onSuccess: () => {
       toast.success("Cash payment created successfully!");
@@ -24,7 +24,7 @@ export default function CashPayments() {
         amount: 0,
         paymentMethod: "cash",
         referenceNumber: "",
-        cashAccountId: 0,
+        accountId: 0,
         expenseAccountId: 0,
         description: "",
         notes: "",
@@ -39,9 +39,9 @@ export default function CashPayments() {
     paymentDate: new Date().toISOString().split("T")[0],
     paidTo: "",
     amount: 0,
-    paymentMethod: "cash" as "cash" | "cheque" | "bank_transfer" | "card" | "other",
+    paymentMethod: "cash" as "cash" | "cheque" | "bank_transfer" | "card",
     referenceNumber: "",
-    cashAccountId: 0,
+    accountId: 0,
     expenseAccountId: 0,
     description: "",
     notes: "",
@@ -49,15 +49,15 @@ export default function CashPayments() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.cashAccountId === 0 || formData.expenseAccountId === 0) {
+    if (formData.accountId === 0 || formData.expenseAccountId === 0) {
       toast.error("Please select both cash and expense accounts");
       return;
     }
     createPayment.mutate(formData);
   };
 
-  const cashAccounts = accounts?.filter((a) => a.category === "asset") || [];
-  const expenseAccounts = accounts?.filter((a) => a.category === "expense") || [];
+  const cashAccounts = accounts?.filter((a: any) => a.category === "asset") || [];
+  const expenseAccounts = accounts?.filter((a: any) => a.category === "expense") || [];
 
   return (
     <div className="container mx-auto py-8">
@@ -152,7 +152,7 @@ export default function CashPayments() {
                       <SelectValue placeholder="Select account" />
                     </SelectTrigger>
                     <SelectContent>
-                      {expenseAccounts.map((acc) => (
+                      {expenseAccounts.map((acc: any) => (
                         <SelectItem key={acc.id} value={String(acc.id)}>
                           {acc.code} - {acc.name}
                         </SelectItem>
@@ -163,14 +163,14 @@ export default function CashPayments() {
                 <div>
                   <Label>Cash/Bank Account (Credit) *</Label>
                   <Select
-                    value={String(formData.cashAccountId)}
-                    onValueChange={(value) => setFormData({ ...formData, cashAccountId: Number(value) })}
+                    value={String(formData.accountId)}
+                    onValueChange={(value) => setFormData({ ...formData, accountId: Number(value) })}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select account" />
                     </SelectTrigger>
                     <SelectContent>
-                      {cashAccounts.map((acc) => (
+                      {cashAccounts.map((acc: any) => (
                         <SelectItem key={acc.id} value={String(acc.id)}>
                           {acc.code} - {acc.name}
                         </SelectItem>
@@ -212,7 +212,7 @@ export default function CashPayments() {
       )}
 
       <div className="grid gap-4">
-        {payments?.map((payment) => (
+        {payments?.map((payment: any) => (
           <Card key={payment.id}>
             <CardHeader>
               <div className="flex justify-between">

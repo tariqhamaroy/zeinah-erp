@@ -12,7 +12,7 @@ import { toast } from "sonner";
 export default function CashReceipts() {
   const [showForm, setShowForm] = useState(false);
   const { data: receipts, refetch } = trpc.cashReceipt.list.useQuery();
-  const { data: accounts } = trpc.company.list.useQuery();
+  const { data: accounts } = trpc.chartOfAccounts.list.useQuery();
   const createReceipt = trpc.cashReceipt.create.useMutation({
     onSuccess: () => {
       toast.success("Cash receipt created successfully!");
@@ -24,8 +24,7 @@ export default function CashReceipts() {
         amount: 0,
         paymentMethod: "cash",
         referenceNumber: "",
-        cashAccountId: 0,
-        revenueAccountId: 0,
+        accountId: 0,
         description: "",
         notes: "",
       });
@@ -39,18 +38,17 @@ export default function CashReceipts() {
     receiptDate: new Date().toISOString().split("T")[0],
     receivedFrom: "",
     amount: 0,
-    paymentMethod: "cash" as "cash" | "cheque" | "bank_transfer" | "card" | "other",
+    paymentMethod: "cash" as "cash" | "cheque" | "bank_transfer" | "card",
     referenceNumber: "",
-    cashAccountId: 0,
-    revenueAccountId: 0,
+    accountId: 0,
     description: "",
     notes: "",
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.cashAccountId === 0 || formData.revenueAccountId === 0) {
-      toast.error("Please select both cash and revenue accounts");
+    if (formData.accountId === 0) {
+      toast.error("Please select cash account");
       return;
     }
     createReceipt.mutate(formData);
@@ -145,8 +143,8 @@ export default function CashReceipts() {
                 <div>
                   <Label>Cash/Bank Account (Debit) *</Label>
                   <Select
-                    value={String(formData.cashAccountId)}
-                    onValueChange={(value) => setFormData({ ...formData, cashAccountId: Number(value) })}
+                    value={String(formData.accountId)}
+                    onValueChange={(value) => setFormData({ ...formData, accountId: Number(value) })}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select account" />
@@ -160,24 +158,7 @@ export default function CashReceipts() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div>
-                  <Label>Revenue Account (Credit) *</Label>
-                  <Select
-                    value={String(formData.revenueAccountId)}
-                    onValueChange={(value) => setFormData({ ...formData, revenueAccountId: Number(value) })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select account" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {revenueAccounts.map((acc: any) => (
-                        <SelectItem key={acc.id} value={String(acc.id)}>
-                          {acc.code} - {acc.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+
               </div>
 
               <div>
