@@ -853,7 +853,14 @@ export async function createUser(user: InsertUser) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
-  const result = await db.insert(users).values(user);
+  // Hash password if provided
+  let userData = { ...user };
+  if (user.password) {
+    const bcrypt = require("bcryptjs");
+    userData.password = await bcrypt.hash(user.password, 10);
+  }
+  
+  const result = await db.insert(users).values(userData);
   return result[0].insertId;
 }
 

@@ -13,6 +13,7 @@ import { inventoryRouter } from "./inventoryRouter";
 import { payrollRouter } from "./payrollRouter";
 import { advancedRouter } from "./advancedRouter";
 import { authRouter } from "./authRouter";
+import { sdk } from "./_core/sdk";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -52,9 +53,12 @@ export const appRouter = router({
           legalStructure: z.string().optional(),
           financialYearStart: z.string().optional(),
           vatPeriod: z.enum(["monthly", "quarterly"]).optional(),
+          userName: z.string().min(1),
+          userEmail: z.string().email(),
+          password: z.string().min(6),
         })
       )
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         // Check if trade license already exists
         const existing = await db.getCompanyByTradeLicense(input.tradeLicenseNo);
         if (existing) {
@@ -64,13 +68,53 @@ export const appRouter = router({
           });
         }
 
+        // Check if user email already exists
+        const existingUser = await db.getUserByEmail(input.userEmail);
+        if (existingUser) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Email already registered",
+          });
+        }
+
+        // Create company
         const companyId = await db.createCompany({
-          ...input,
+          name: input.name,
+          tradeLicenseNo: input.tradeLicenseNo,
+          taxRegistrationNo: input.taxRegistrationNo,
+          phone: input.phone,
+          email: input.email,
+          address: input.address,
+          industry: input.industry,
+          legalStructure: input.legalStructure,
+          financialYearStart: input.financialYearStart,
+          vatPeriod: input.vatPeriod,
           subscriptionStatus: "pending",
           subscriptionTier: "basic",
         });
 
-        return { companyId, success: true };
+        // Create user account for the company
+        const userId = await db.createUser({
+          name: input.userName,
+          email: input.userEmail,
+          password: input.password,
+          role: "client",
+          companyId: companyId,
+          isActive: 1,
+        });
+
+        // Create session for auto-login
+        const sessionToken = await sdk.createSessionToken(input.userEmail, {
+          name: input.userName,
+          expiresInMs: 365 * 24 * 60 * 60 * 1000, // 1 year
+        });
+
+        ctx.res.setHeader(
+          "Set-Cookie",
+          `${COOKIE_NAME}=${sessionToken}; ${getSessionCookieOptions(ctx.req)}`
+        );
+
+        return { companyId, userId, success: true };
       }),
 
     // Get company details (for authenticated users)

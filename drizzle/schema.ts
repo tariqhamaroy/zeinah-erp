@@ -11,7 +11,7 @@ export const users = mysqlTable("users", {
   email: varchar("email", { length: 320 }).notNull().unique(), // Now required and unique
   password: varchar("password", { length: 255 }), // Hashed password
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin", "client_admin"]).default("user").notNull(),
+  role: mysqlEnum("role", ["user", "admin", "client_admin", "client"]).default("user").notNull(),
   companyId: int("companyId"), // Link to company for client users
   isActive: int("isActive").default(1).notNull(), // 1 = active, 0 = deactivated
   createdAt: timestamp("createdAt").defaultNow().notNull(),

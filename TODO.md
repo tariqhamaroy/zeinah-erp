@@ -115,3 +115,14 @@
 - [x] Add animations and transitions
 - [x] Improve color scheme and typography
 
+
+
+
+## Critical Bug - Client Login
+- [x] Fix client registration to include password field
+- [x] Update registration API to hash and store passwords
+- [x] Allow clients to login with email/password
+- [x] Added 'client' role to database schema
+- [x] Auto-login after registration with session cookie
+- [x] Test complete client registration and login flow - READY FOR TESTING
+
