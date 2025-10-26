@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, Download, Printer } from "lucide-react";
 import { toast } from "sonner";
+import "@/styles/print.css";
 
 type ReportType = "trial_balance" | "income_statement" | "balance_sheet" | "equity_statement" | "cash_flow";
 
@@ -205,10 +206,14 @@ export default function Reports() {
                       {incomeStatement?.expenses?.map((item: any) => (
                         <tr key={item.accountId} className="border-b">
                           <td className="py-2">{item.accountName}</td>
-                          <td className="py-2 text-right">({item.amount.toFixed(2)})</td>
+                          <td className="py-2 text-right">{item.amount.toFixed(2)}</td>
                         </tr>
                       ))}
-                      <tr className="font-semibold border-t-2 border-gray-300">
+                      <tr className="font-semibold border-t">
+                        <td className="py-2">Total Expenses</td>
+                        <td className="py-2 text-right">{incomeStatement?.totalExpenses?.toFixed(2) || "0.00"}</td>
+                      </tr>
+                      <tr className="font-bold border-t-2 border-gray-300 text-lg">
                         <td className="py-2">Net Profit / (Loss)</td>
                         <td className={`py-2 text-right ${(incomeStatement?.netProfit || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                           {incomeStatement?.netProfit?.toFixed(2) || "0.00"}

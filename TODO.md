@@ -324,3 +324,21 @@
 - [ ] Add smooth animations and transitions
 - [ ] Make UI more attractive and professional
 
+
+
+
+## Bug - Tier-Based Navigation Still Not Showing
+- [ ] Client portal sidebar navigation with tier features not visible
+- [ ] Verify DashboardLayout is rendering the sidebar
+- [ ] Check if features.ts is being imported correctly
+- [ ] Test with Enterprise tier user to see all features
+- [ ] Debug why navigation menu is not appearing
+
+
+
+
+## Bug - Income Statement Formatting
+- [x] Expenses should show as positive numbers (not negative/parentheses)
+- [x] Add "Total Expenses" line after expenses section
+- [x] Show Net Profit calculation: Revenue - Cost of Sales - Expenses
+
