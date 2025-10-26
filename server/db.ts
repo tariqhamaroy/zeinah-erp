@@ -43,8 +43,8 @@ export async function getDb() {
 // ==================== USER MANAGEMENT ====================
 
 export async function upsertUser(user: InsertUser): Promise<void> {
-  if (!user.openId) {
-    throw new Error("User openId is required for upsert");
+  if (!user.openId && !user.email) {
+    throw new Error("User openId or email is required for upsert");
   }
 
   const db = await getDb();
@@ -55,7 +55,8 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 
   try {
     const values: InsertUser = {
-      openId: user.openId,
+      openId: user.openId || null,
+      email: user.email || "",
     };
     const updateSet: Record<string, unknown> = {};
 
@@ -65,9 +66,16 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     const assignNullable = (field: TextField) => {
       const value = user[field];
       if (value === undefined) return;
-      const normalized = value ?? null;
-      values[field] = normalized;
-      updateSet[field] = normalized;
+      if (field === 'email') {
+        // Email must be a string, not null
+        const emailValue = value || "";
+        values[field] = emailValue;
+        updateSet[field] = emailValue;
+      } else {
+        const normalized = value ?? null;
+        values[field] = normalized;
+        updateSet[field] = normalized;
+      }
     };
 
     textFields.forEach(assignNullable);
@@ -829,3 +837,52 @@ export async function updateCashPaymentJournalEntry(paymentId: number, journalEn
   
   return { success: true };
 }
+
+
+
+// Authentication functions
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createUser(user: InsertUser) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(users).values(user);
+  return result[0].insertId;
+}
+
+
+
+export async function updateUserLastSignIn(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  
+  await db.update(users)
+    .set({ lastSignedIn: new Date() })
+    .where(eq(users.id, userId));
+}
+
+export async function updateUserPassword(userId: number, hashedPassword: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(users)
+    .set({ password: hashedPassword })
+    .where(eq(users.id, userId));
+}
+
+export async function updateUserStatus(userId: number, isActive: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(users)
+    .set({ isActive })
+    .where(eq(users.id, userId));
+}
+

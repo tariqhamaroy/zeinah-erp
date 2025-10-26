@@ -235,7 +235,7 @@ export default function CashPayments() {
                   <span className="text-muted-foreground">Date:</span> {new Date(payment.paymentDate).toLocaleDateString()}
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Reference:</span> {payment.referenceNumber || "N/A"}
+                  <span className="text-muted-foreground">Reference:</span> {payment.paymentNumber || "N/A"}
                 </div>
               </div>
               {payment.description && (

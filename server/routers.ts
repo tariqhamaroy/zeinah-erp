@@ -12,6 +12,7 @@ import { procurementRouter } from "./procurementRouter";
 import { inventoryRouter } from "./inventoryRouter";
 import { payrollRouter } from "./payrollRouter";
 import { advancedRouter } from "./advancedRouter";
+import { authRouter } from "./authRouter";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -32,14 +33,8 @@ const clientProcedure = protectedProcedure.use(({ ctx, next }) => {
 export const appRouter = router({
   system: systemRouter,
 
-  auth: router({
-    me: publicProcedure.query((opts) => opts.ctx.user),
-    logout: publicProcedure.mutation(({ ctx }) => {
-      const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return { success: true } as const;
-    }),
-  }),
+  // Use the new authRouter with email/password authentication
+  auth: authRouter,
 
   // Company Management
   company: router({

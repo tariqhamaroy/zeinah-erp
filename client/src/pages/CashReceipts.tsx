@@ -12,7 +12,7 @@ import { toast } from "sonner";
 export default function CashReceipts() {
   const [showForm, setShowForm] = useState(false);
   const { data: receipts, refetch } = trpc.cashReceipt.list.useQuery();
-  const { data: accounts } = trpc.account.list.useQuery();
+  const { data: accounts } = trpc.company.list.useQuery();
   const createReceipt = trpc.cashReceipt.create.useMutation({
     onSuccess: () => {
       toast.success("Cash receipt created successfully!");
@@ -56,8 +56,8 @@ export default function CashReceipts() {
     createReceipt.mutate(formData);
   };
 
-  const cashAccounts = accounts?.filter((a) => a.category === "asset") || [];
-  const revenueAccounts = accounts?.filter((a) => a.category === "revenue") || [];
+  const cashAccounts = accounts?.filter((a: any) => a.category === "asset") || [];
+  const revenueAccounts = accounts?.filter((a: any) => a.category === "revenue") || [];
 
   return (
     <div className="container mx-auto py-8">

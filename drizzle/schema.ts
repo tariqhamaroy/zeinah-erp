@@ -6,12 +6,14 @@ import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean, decimal,
  */
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
-  openId: varchar("openId", { length: 64 }).notNull().unique(),
+  openId: varchar("openId", { length: 64 }).unique(), // Made optional for email/password auth
   name: text("name"),
-  email: varchar("email", { length: 320 }),
+  email: varchar("email", { length: 320 }).notNull().unique(), // Now required and unique
+  password: varchar("password", { length: 255 }), // Hashed password
   loginMethod: varchar("loginMethod", { length: 64 }),
   role: mysqlEnum("role", ["user", "admin", "client_admin"]).default("user").notNull(),
   companyId: int("companyId"), // Link to company for client users
+  isActive: int("isActive").default(1).notNull(), // 1 = active, 0 = deactivated
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),

@@ -6,6 +6,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import CompanyRegistration from "./pages/CompanyRegistration";
+import Login from "./pages/Login";
 import ClientDashboard from "./pages/ClientDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ChartOfAccounts from "./pages/ChartOfAccounts";
@@ -26,6 +27,7 @@ function Router() {
     <Switch>
       {/* Public routes */}
       <Route path="/" component={Home} />
+      <Route path="/login" component={Login} />
       <Route path="/register" component={CompanyRegistration} />
       
       {/* Client routes */}

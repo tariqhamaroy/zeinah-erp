@@ -178,3 +178,19 @@
   - [x] Company details view and edit
   - [x] System health monitoring
 
+
+
+
+## Critical Authentication & User Management Fixes
+- [ ] Replace Manus OAuth with built-in email/password authentication
+- [ ] Create login page with username/password form
+- [ ] Add password hashing (bcrypt) for security
+- [ ] Implement user registration linked to company
+- [ ] Add password reset functionality
+- [ ] Link users to companies during registration
+- [ ] Add user management in admin portal (view users per company)
+- [ ] Allow admin to create user accounts for companies
+- [ ] Add user activation/deactivation
+- [ ] Add client data management in admin portal
+- [ ] Fix user-company relationship so users can access their company data
+
