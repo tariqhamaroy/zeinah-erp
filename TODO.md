@@ -286,3 +286,13 @@
 - [ ] Test with different subscription tiers
 - [ ] Add upgrade prompts for locked features
 
+
+
+
+## Bug - Tier-Based Navigation Not Showing in Client Portal
+- [x] Client portal sidebar navigation not showing tier-based features - FIXED
+- [x] DashboardLayout changes may not be applied to client routes - FIXED
+- [x] Wrapped all client routes with DashboardLayout in App.tsx
+- [x] Tier-based navigation sidebar now shows on all client pages
+- [ ] Test with different subscription tiers to confirm features show/hide correctly
+

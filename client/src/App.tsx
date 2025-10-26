@@ -21,6 +21,7 @@ import CashPayments from "./pages/CashPayments";
 import Procurement from "./pages/Procurement";
 import Inventory from "./pages/Inventory";
 import Payroll from "./pages/Payroll";
+import DashboardLayout from "./components/DashboardLayout";
 
 function Router() {
   return (
@@ -30,20 +31,48 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/register" component={CompanyRegistration} />
       
-      {/* Client routes */}
-      <Route path="/dashboard" component={ClientDashboard} />
-      <Route path="/accounts" component={ChartOfAccounts} />
-      <Route path="/journal-entries" component={JournalEntries} />
-      <Route path="/journal-entries/new" component={CreateJournalEntry} />
-      <Route path="/documents" component={Documents} />
-      <Route path="/reports" component={Reports} />
-      <Route path="/tax-compliance" component={TaxCompliance} />
-      <Route path="/sales-invoices" component={SalesInvoices} />
-      <Route path="/cash-receipts" component={CashReceipts} />
-      <Route path="/cash-payments" component={CashPayments} />
-      <Route path="/procurement" component={Procurement} />
-      <Route path="/inventory" component={Inventory} />
-      <Route path="/payroll" component={Payroll} />
+      {/* Client routes - wrapped with DashboardLayout for tier-based navigation */}
+      <Route path="/dashboard">
+        <DashboardLayout><ClientDashboard /></DashboardLayout>
+      </Route>
+      <Route path="/accounts">
+        <DashboardLayout><ChartOfAccounts /></DashboardLayout>
+      </Route>
+      <Route path="/journal-entries" nest>
+        <Route path="/">
+          <DashboardLayout><JournalEntries /></DashboardLayout>
+        </Route>
+        <Route path="/new">
+          <DashboardLayout><CreateJournalEntry /></DashboardLayout>
+        </Route>
+      </Route>
+      <Route path="/documents">
+        <DashboardLayout><Documents /></DashboardLayout>
+      </Route>
+      <Route path="/reports">
+        <DashboardLayout><Reports /></DashboardLayout>
+      </Route>
+      <Route path="/tax-compliance">
+        <DashboardLayout><TaxCompliance /></DashboardLayout>
+      </Route>
+      <Route path="/sales-invoices">
+        <DashboardLayout><SalesInvoices /></DashboardLayout>
+      </Route>
+      <Route path="/cash-receipts">
+        <DashboardLayout><CashReceipts /></DashboardLayout>
+      </Route>
+      <Route path="/cash-payments">
+        <DashboardLayout><CashPayments /></DashboardLayout>
+      </Route>
+      <Route path="/procurement">
+        <DashboardLayout><Procurement /></DashboardLayout>
+      </Route>
+      <Route path="/inventory">
+        <DashboardLayout><Inventory /></DashboardLayout>
+      </Route>
+      <Route path="/payroll">
+        <DashboardLayout><Payroll /></DashboardLayout>
+      </Route>
       
       {/* Admin routes */}
       <Route path="/admin" component={AdminDashboard} />
