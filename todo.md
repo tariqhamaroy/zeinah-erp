@@ -390,3 +390,14 @@
 - [ ] Verify token is stored in localStorage after login
 - [ ] Verify all protected routes work with new auth system
 
+
+
+
+## CREATING SIMPLIFIED VERSION WITHOUT AUTHENTICATION - ✅ COMPLETE!
+- [x] Modified TRPC context to use default user when authentication fails
+- [x] Commented out login requirement in DashboardLayout
+- [x] Updated App.tsx root route to redirect to dashboard
+- [x] Server restarted with authentication bypass
+- [ ] User to test: Open site and check if dashboard loads directly
+- [ ] Test all accounting features (reports, journal entries, etc.)
+

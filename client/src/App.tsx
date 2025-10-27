@@ -39,7 +39,12 @@ function Router() {
   return (
     <Switch>
       {/* Public routes */}
-      <Route path="/" component={Home} />
+      <Route path="/">
+        {() => {
+          window.location.href = '/dashboard';
+          return null;
+        }}
+      </Route>
       <Route path="/login" component={Login} />
       <Route path="/register" component={CompanyRegistration} />
       
