@@ -489,3 +489,30 @@
 - [x] Clear all chart of accounts entries - COMPLETE
 - [x] Prepare system for fresh user/company registration - COMPLETE (database is now clean)
 
+
+
+
+## Admin Authentication Separation
+- [ ] Create separate admin login page at /admin/login (not OAuth-based)
+- [ ] Implement username/password authentication for admins
+- [ ] Add admin user table or admin flag in users table
+- [ ] Separate admin session management from regular user sessions
+- [ ] Admin should not require company linkage
+- [ ] Admin should have access to all companies and users
+- [ ] Create default admin account with secure credentials
+- [ ] Admin dashboard should be accessible without company context
+- [ ] Prevent admins from being treated as regular users in the main app
+
+
+
+
+## Bug - Client Portal Dashboard Showing Blank Content
+- [x] User is logged in successfully but Dashboard main content area is blank/gray - IDENTIFIED
+- [x] Sidebar navigation is visible but content area not rendering - IDENTIFIED
+- [x] User has company linked and chart of accounts uploaded - CONFIRMED
+- [x] Check Dashboard component for rendering errors - Component code is correct
+- [x] Check if Dashboard API calls are failing - Session cookie not persisting
+- [ ] Fix cookie sameSite settings for session persistence - IN PROGRESS
+- [ ] Test login and dashboard after cookie fix
+- [ ] Test other pages (Chart of Accounts, Reports, Journal Entries) for same issue
+

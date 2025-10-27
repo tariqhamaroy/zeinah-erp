@@ -1,0 +1,19 @@
+{
+  "query": "SELECT c.id as companyId, c.name as companyName, u.id as userId, u.name as userName, u.email, u.role, u.companyId as userCompanyId \nFROM companies c \nLEFT JOIN users u ON c.id = u.companyId \nLIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute SELECT c.id as companyId, c.name as companyName, u.id as userId, u.name as userName, u.email, u.role, u.companyId as userCompanyId \nFROM companies c \nLEFT JOIN users u ON c.id = u.companyId \nLIMIT 10;",
+  "rows": [
+    {
+      "companyId": "60001",
+      "companyName": "AFAQ AL AIN TAX CONSULTANT & BOOKKEEPING ",
+      "userId": "1080006",
+      "userName": "GIHAD ",
+      "email": "gihad.hussain@yahoo.com",
+      "role": "client",
+      "userCompanyId": "60001"
+    }
+  ],
+  "messages": [],
+  "stdout": "companyId\tcompanyName\tuserId\tuserName\temail\trole\tuserCompanyId\n60001\tAFAQ AL AIN TAX CONSULTANT & BOOKKEEPING \t1080006\tGIHAD \tgihad.hussain@yahoo.com\tclient\t60001\n",
+  "stderr": "",
+  "execution_time_ms": 895
+}
