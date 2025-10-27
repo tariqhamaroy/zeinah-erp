@@ -396,3 +396,11 @@
 - [x] Verify all calculations are correct - All calculations verified in previous testing
 - [x] Add report export functionality (PDF) - Export PDF buttons present on all reports
 
+
+
+## Bug Fixes - Date Formatting Issues
+- [x] Fix TypeError in Payroll page: d?.hireDate?.split is not a function - FIXED
+- [x] Ensure hireDate is properly formatted as string before using .split() - FIXED with defensive checks
+- [x] Add defensive checks for date formatting across all employee-related pages - COMPLETE
+- [x] Backend now returns dates as ISO strings for consistency - FIXED
+

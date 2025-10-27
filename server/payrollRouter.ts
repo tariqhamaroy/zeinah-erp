@@ -108,6 +108,7 @@ export const payrollRouter = router({
 
     return results.map(emp => ({
       ...emp,
+      hireDate: emp.hireDate instanceof Date ? emp.hireDate.toISOString() : emp.hireDate,
       basicSalary: emp.basicSalary / 100,
       housingAllowance: emp.housingAllowance / 100,
       transportAllowance: emp.transportAllowance / 100,

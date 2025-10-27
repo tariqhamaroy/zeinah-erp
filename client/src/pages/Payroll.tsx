@@ -139,7 +139,7 @@ function EmployeesTab() {
                 </div>
                 <div>
                   <Label htmlFor="hireDate">Hire Date *</Label>
-                  <Input id="hireDate" name="hireDate" type="date" defaultValue={editingEmployee?.hireDate?.split('T')[0]} required />
+                  <Input id="hireDate" name="hireDate" type="date" defaultValue={editingEmployee?.hireDate ? (typeof editingEmployee.hireDate === 'string' ? editingEmployee.hireDate.split('T')[0] : new Date(editingEmployee.hireDate).toISOString().split('T')[0]) : ''} required />
                 </div>
                 <div>
                   <Label htmlFor="firstName">First Name *</Label>
