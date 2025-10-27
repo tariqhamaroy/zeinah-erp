@@ -423,3 +423,27 @@
 - [x] POST button only shows for draft entries
 - [ ] User to test: Create a JV, then post it from the list
 
+
+
+
+## FIX BALANCE SHEET - Proper Classification by Account Type
+- [ ] Classify Assets into: Current Assets, Fixed Assets, Other Assets
+- [ ] Classify Liabilities into: Current Liabilities, Long-term Liabilities
+- [ ] Show Equity section separately
+- [ ] Calculate subtotals for each category
+- [ ] Show Total Assets = Total Liabilities + Equity
+- [ ] Update backend query to group by account category
+- [ ] Update frontend to display classified format
+
+
+
+
+## FIX BALANCE SHEET - Proper Classification by Account Type - ✅ COMPLETE!
+- [x] Classify Assets into: Current Assets, Fixed Assets, Other Assets
+- [x] Classify Liabilities into: Current Liabilities, Long-term Liabilities
+- [x] Show Equity section separately
+- [x] Calculate subtotals for each category (Total Current Assets, Total Fixed Assets, etc.)
+- [x] Show Total Assets = Total Liabilities + Equity
+- [x] Updated backend reportsRouter to group by account type field
+- [x] Updated frontend BalanceSheet.tsx to display classified format with sections
+

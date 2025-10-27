@@ -213,9 +213,10 @@ export const reportsRouter = router({
         }
       };
 
-      const assets = await Promise.all(
+      // Group assets by type
+      const currentAssets = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "asset")
+          .filter(acc => acc.category === "asset" && acc.type === "current_asset")
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -223,9 +224,40 @@ export const reportsRouter = router({
           }))
       );
 
-      const liabilities = await Promise.all(
+      const fixedAssets = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "liability")
+          .filter(acc => acc.category === "asset" && acc.type === "fixed_asset")
+          .map(async (acc) => ({
+            accountId: acc.id,
+            accountName: acc.name,
+            amount: await getAccountBalance(acc.id, 'asset'),
+          }))
+      );
+
+      const otherAssets = await Promise.all(
+        accountsList
+          .filter(acc => acc.category === "asset" && !['current_asset', 'fixed_asset'].includes(acc.type))
+          .map(async (acc) => ({
+            accountId: acc.id,
+            accountName: acc.name,
+            amount: await getAccountBalance(acc.id, 'asset'),
+          }))
+      );
+
+      // Group liabilities by type
+      const currentLiabilities = await Promise.all(
+        accountsList
+          .filter(acc => acc.category === "liability" && acc.type === "current_liability")
+          .map(async (acc) => ({
+            accountId: acc.id,
+            accountName: acc.name,
+            amount: await getAccountBalance(acc.id, 'liability'),
+          }))
+      );
+
+      const longTermLiabilities = await Promise.all(
+        accountsList
+          .filter(acc => acc.category === "liability" && acc.type === "long_term_liability")
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -243,15 +275,30 @@ export const reportsRouter = router({
           }))
       );
 
-      const totalAssets = assets.reduce((sum, item) => sum + item.amount, 0);
-      const totalLiabilities = liabilities.reduce((sum, item) => sum + item.amount, 0);
+      const totalCurrentAssets = currentAssets.reduce((sum, item) => sum + item.amount, 0);
+      const totalFixedAssets = fixedAssets.reduce((sum, item) => sum + item.amount, 0);
+      const totalOtherAssets = otherAssets.reduce((sum, item) => sum + item.amount, 0);
+      const totalAssets = totalCurrentAssets + totalFixedAssets + totalOtherAssets;
+
+      const totalCurrentLiabilities = currentLiabilities.reduce((sum, item) => sum + item.amount, 0);
+      const totalLongTermLiabilities = longTermLiabilities.reduce((sum, item) => sum + item.amount, 0);
+      const totalLiabilities = totalCurrentLiabilities + totalLongTermLiabilities;
+
       const totalEquity = equity.reduce((sum, item) => sum + item.amount, 0);
 
       return {
-        assets: assets.filter(a => a.amount > 0),
-        liabilities: liabilities.filter(l => l.amount > 0),
+        currentAssets: currentAssets.filter(a => a.amount > 0),
+        fixedAssets: fixedAssets.filter(a => a.amount > 0),
+        otherAssets: otherAssets.filter(a => a.amount > 0),
+        currentLiabilities: currentLiabilities.filter(l => l.amount > 0),
+        longTermLiabilities: longTermLiabilities.filter(l => l.amount > 0),
         equity: equity.filter(e => e.amount > 0),
+        totalCurrentAssets,
+        totalFixedAssets,
+        totalOtherAssets,
         totalAssets,
+        totalCurrentLiabilities,
+        totalLongTermLiabilities,
         totalLiabilities,
         totalEquity,
         totalLiabilitiesAndEquity: totalLiabilities + totalEquity,
