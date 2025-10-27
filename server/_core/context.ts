@@ -15,6 +15,9 @@ export async function createContext(
 
   try {
     user = await sdk.authenticateRequest(opts.req);
+    if (user) {
+      console.log('[TRPC Context] User loaded:', { id: user.id, email: user.email, companyId: user.companyId, role: user.role });
+    }
   } catch (error) {
     // Authentication is optional for public procedures.
     user = null;

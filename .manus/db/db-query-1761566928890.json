@@ -1,0 +1,35 @@
+{
+  "query": "SELECT * FROM companies;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute SELECT * FROM companies;",
+  "rows": [
+    {
+      "id": "60001",
+      "name": "AFAQ AL AIN TAX CONSULTANT & BOOKKEEPING ",
+      "tradeLicenseNo": "7854321",
+      "taxRegistrationNo": "1000325412351",
+      "phone": "+971506722768",
+      "email": "gihad.hussain@yahoo.com",
+      "address": "AlAin",
+      "industry": "finance",
+      "legalStructure": "sole_proprietorship",
+      "subscriptionTier": "enterprise",
+      "subscriptionStatus": "active",
+      "subscriptionStartDate": "2025-10-27 06:28:45",
+      "subscriptionEndDate": "NULL",
+      "financialYearStart": "NULL",
+      "vatPeriod": "quarterly",
+      "baseCurrency": "AED",
+      "createdAt": "2025-10-27 06:22:31",
+      "updatedAt": "2025-10-27 07:20:22",
+      "subscriptionAmount": "0",
+      "amountPaid": "10000",
+      "outstandingBalance": "0",
+      "paymentStatus": "unpaid",
+      "lastPaymentDate": "2025-10-27 07:20:14"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\ttradeLicenseNo\ttaxRegistrationNo\tphone\temail\taddress\tindustry\tlegalStructure\tsubscriptionTier\tsubscriptionStatus\tsubscriptionStartDate\tsubscriptionEndDate\tfinancialYearStart\tvatPeriod\tbaseCurrency\tcreatedAt\tupdatedAt\tsubscriptionAmount\tamountPaid\toutstandingBalance\tpaymentStatus\tlastPaymentDate\n60001\tAFAQ AL AIN TAX CONSULTANT & BOOKKEEPING \t7854321\t1000325412351\t+971506722768\tgihad.hussain@yahoo.com\tAlAin\tfinance\tsole_proprietorship\tenterprise\tactive\t2025-10-27 06:28:45\tNULL\tNULL\tquarterly\tAED\t2025-10-27 06:22:31\t2025-10-27 07:20:22\t0\t10000\t0\tunpaid\t2025-10-27 07:20:14\n",
+  "stderr": "",
+  "execution_time_ms": 50
+}

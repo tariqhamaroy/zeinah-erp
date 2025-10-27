@@ -156,9 +156,14 @@ export async function createCompany(company: InsertCompany) {
 
 export async function getCompanyById(id: number) {
   const db = await getDb();
-  if (!db) return undefined;
+  if (!db) {
+    console.log('[getCompanyById] Database connection failed');
+    return undefined;
+  }
 
+  console.log('[getCompanyById] Querying for company ID:', id, 'Type:', typeof id);
   const result = await db.select().from(companies).where(eq(companies.id, id)).limit(1);
+  console.log('[getCompanyById] Query result:', result);
   return result.length > 0 ? result[0] : undefined;
 }
 

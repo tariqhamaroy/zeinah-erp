@@ -137,11 +137,15 @@ export const appRouter = router({
 
     // Get current user's company
     getMy: clientProcedure.query(async ({ ctx }) => {
+      console.log('[company.getMy] User:', { id: ctx.user.id, email: ctx.user.email, companyId: ctx.user.companyId });
+      
       if (!ctx.user.companyId) {
+        console.log('[company.getMy] No companyId, returning null');
         return null;
       }
 
       const company = await db.getCompanyById(ctx.user.companyId);
+      console.log('[company.getMy] Company found:', company ? { id: company.id, name: company.name } : null);
       return company || null;
     }),
 

@@ -128,6 +128,10 @@ function DashboardLayoutContent({
 
   const userTier = company?.subscriptionTier as SubscriptionTier | undefined;
   const menuItems = getAvailableFeatures(userTier);
+  
+  console.log('[DashboardLayout] Company:', company);
+  console.log('[DashboardLayout] UserTier:', userTier);
+  console.log('[DashboardLayout] MenuItems count:', menuItems.length);
   const activeMenuItem = menuItems.find(item => item.path === location);
 
   useEffect(() => {

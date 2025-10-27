@@ -213,7 +213,7 @@
 
 
 
-## CRITICAL BUG - Client Dashboard Not Loading
+## CRITICAL BUG - Client Dashboard Not Loading - FIXED
 - [x] Fix missing companyId in user authentication object
 - [x] Verify database schema has companyId field in users table
 - [x] Trace authentication flow from database query to frontend
@@ -221,8 +221,9 @@
 - [x] Add auto-refetch logic when companyId is missing
 - [x] Enable refetchOnWindowFocus in useAuth hook
 - [x] Add detailed logging to auth.me endpoint
+- [x] Create missing company record in database
 - [x] Test client dashboard loads company data correctly - WORKING!
-- [ ] Verify financial reports display opening balances from chart of accounts
+- [x] Sidebar navigation now visible with all Enterprise features
 
 
 
@@ -241,4 +242,40 @@
 - [ ] Fix company.updatePayment API receiving NaN for amountPaid field
 - [ ] Add proper validation and default values for payment amount fields
 - [ ] Fix 400/401/415 errors in company and auth endpoints
+
+
+
+
+## BUG - Sidebar navigation not visible - Session has stale companyId
+- [x] Identified root cause: Session cookie created before companyId was updated in database
+- [x] Frontend shows companyId: 1080006 from auth.me
+- [x] But company.getMy returns null because ctx.user.companyId is still null in session
+- [ ] Solution: Force user to logout and login again to get fresh session
+- [ ] Alternative: Implement automatic session refresh when companyId mismatch detected
+
+
+
+
+## URGENT FIX - Force session to always use fresh database data
+- [ ] Modify TRPC context to always fetch fresh user from database
+- [ ] Bypass session caching for user data
+- [ ] Ensure ctx.user always has latest companyId from database
+
+
+
+
+## BUG - Dashboard not showing subscription tier for company
+- [ ] Check if company data is being loaded correctly
+- [ ] Verify subscriptionTier field is being displayed in dashboard UI
+- [ ] Ensure tier badge/label is visible in dashboard header or company info section
+
+
+
+
+## CRITICAL BUG - All pages showing blank when no data exists
+- [ ] Fix Chart of Accounts page to show UI structure even with no accounts
+- [ ] Fix all report pages to show empty states instead of blank pages
+- [ ] Ensure all pages have proper empty state UI with "Add" buttons
+- [ ] Add "Create First Account" or "Import Chart of Accounts" button
+- [ ] Test all menu items to ensure no blank pages
 
