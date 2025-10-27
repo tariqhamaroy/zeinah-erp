@@ -37,13 +37,17 @@ export default function ClientDashboard() {
   const { data: company, isLoading: companyLoading, error: companyError } = trpc.company.getMy.useQuery(undefined, {
     enabled: isAuthenticated && !!user?.companyId,
     retry: false,
-    onError: (error) => {
-      console.error('[ClientDashboard] Company query error:', error);
-    },
-    onSuccess: (data) => {
-      console.log('[ClientDashboard] Company loaded:', data);
-    },
   });
+  
+  // Log company query results
+  useEffect(() => {
+    if (companyError) {
+      console.error('[ClientDashboard] Company query error:', companyError);
+    }
+    if (company) {
+      console.log('[ClientDashboard] Company loaded:', company);
+    }
+  }, [company, companyError]);
   
   console.log('[ClientDashboard] Company query state:', { companyLoading, companyError, hasCompanyId: !!user?.companyId });
 
