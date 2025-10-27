@@ -11,8 +11,19 @@ import "@/styles/print.css";
 
 export default function BalanceSheet() {
   const [asOfDate, setAsOfDate] = useState(new Date().toISOString().split("T")[0]);
-  const { data: balanceSheet } = trpc.reports.balanceSheet.useQuery({ asOfDate });
-  const { data: company } = trpc.company.getMy.useQuery();
+  const { data: balanceSheet, isLoading: balanceSheetLoading, error: balanceSheetError } = trpc.reports.balanceSheet.useQuery({ asOfDate });
+  const { data: company, isLoading: companyLoading, error: companyError } = trpc.company.getMy.useQuery();
+  
+  if (balanceSheetError || companyError) {
+    return (
+      <div className="container mx-auto py-8">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <h2 className="text-red-800 font-bold">Error Loading Report</h2>
+          <p className="text-red-600 mt-2">{balanceSheetError?.message || companyError?.message}</p>
+        </div>
+      </div>
+    );
+  }
 
   const handlePrint = () => {
     window.print();

@@ -279,3 +279,22 @@
 - [ ] Add "Create First Account" or "Import Chart of Accounts" button
 - [ ] Test all menu items to ensure no blank pages
 
+
+
+
+## CRITICAL BUG - Duplicate companies created
+- [ ] Check database for duplicate company records with same name
+- [ ] Delete the duplicate company record
+- [ ] Ensure only one company exists per user/email
+
+## CRITICAL BUG - All report pages showing blank - ✅ FULLY FIXED!
+- [x] Verified TRPC endpoints exist and are correct
+- [x] Confirmed company data is loading correctly
+- [x] Chart of accounts uploaded with opening balances
+- [x] Added error boundary to Trial Balance - NOW WORKING!
+- [x] Fixed "out of balance" message using tolerance-based comparison (< 0.01 AED)
+- [x] Added error handling to Income Statement
+- [x] Added error handling to Balance Sheet
+- [x] Added error handling to Equity Statement
+- [x] Added error handling to Cash Flow Statement
+

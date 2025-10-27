@@ -13,8 +13,19 @@ export default function IncomeStatement() {
   const [startDate, setStartDate] = useState(new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0]);
   const [endDate, setEndDate] = useState(new Date().toISOString().split("T")[0]);
 
-  const { data: incomeStatement } = trpc.reports.incomeStatement.useQuery({ startDate, endDate });
-  const { data: company } = trpc.company.getMy.useQuery();
+  const { data: incomeStatement, isLoading: incomeStatementLoading, error: incomeStatementError } = trpc.reports.incomeStatement.useQuery({ startDate, endDate });
+  const { data: company, isLoading: companyLoading, error: companyError } = trpc.company.getMy.useQuery();
+  
+  if (incomeStatementError || companyError) {
+    return (
+      <div className="container mx-auto py-8">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <h2 className="text-red-800 font-bold">Error Loading Report</h2>
+          <p className="text-red-600 mt-2">{incomeStatementError?.message || companyError?.message}</p>
+        </div>
+      </div>
+    );
+  }
 
   const handlePrint = () => {
     window.print();

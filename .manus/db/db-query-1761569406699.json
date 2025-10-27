@@ -1,0 +1,16 @@
+{
+  "query": "SELECT u.id, u.email, u.companyId, c.name as company_name FROM users u LEFT JOIN companies c ON c.id = u.companyId WHERE u.email = 'gihad.hussain@yahoo.com';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute SELECT u.id, u.email, u.companyId, c.name as company_name FROM users u LEFT JOIN companies c ON c.id = u.companyId WHERE u.email = 'gihad.hussain@yahoo.com';",
+  "rows": [
+    {
+      "id": "1080006",
+      "email": "gihad.hussain@yahoo.com",
+      "companyId": "60001",
+      "company_name": "AFAQ AL AIN TAX CONSULTANT & BOOKKEEPING "
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tcompanyId\tcompany_name\n1080006\tgihad.hussain@yahoo.com\t60001\tAFAQ AL AIN TAX CONSULTANT & BOOKKEEPING \n",
+  "stderr": "",
+  "execution_time_ms": 52
+}
