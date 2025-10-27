@@ -447,3 +447,16 @@
 - [x] Updated backend reportsRouter to group by account type field
 - [x] Updated frontend BalanceSheet.tsx to display classified format with sections
 
+
+
+
+## FIX DATABASE SCHEMA - Add type field to chartOfAccounts - ✅ FIXED!
+- [x] Found that schema already has `accountType` field (not `type`)
+- [x] Updated Balance Sheet backend to use `accountType` instead of `type`
+- [x] Matched code to actual Excel accountType values (Cash, Bank Account, Accounts Receivable, etc.)
+- [x] Current Assets now include: Cash, Bank Account, Accounts Receivable, Other Current Assets
+- [x] Fixed Assets: Fixed Assets
+- [x] Current Liabilities: Accounts Payable, Credit Card, Other Current Liabilities
+- [x] Long-term Liabilities: Other Liabilities
+- [ ] Test Balance Sheet to verify proper classification
+

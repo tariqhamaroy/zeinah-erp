@@ -213,10 +213,10 @@ export const reportsRouter = router({
         }
       };
 
-      // Group assets by type
+      // Group assets by type (Current Assets: Cash, Bank, AR, Other Current Assets)
       const currentAssets = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "asset" && acc.type === "current_asset")
+          .filter(acc => acc.category === "asset" && ['Cash', 'Bank Account', 'Accounts Receivable', 'Other Current Assets'].includes(acc.accountType))
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -226,7 +226,7 @@ export const reportsRouter = router({
 
       const fixedAssets = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "asset" && acc.type === "fixed_asset")
+          .filter(acc => acc.category === "asset" && acc.accountType === "Fixed Assets")
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -236,7 +236,7 @@ export const reportsRouter = router({
 
       const otherAssets = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "asset" && !['current_asset', 'fixed_asset'].includes(acc.type))
+          .filter(acc => acc.category === "asset" && !['Cash', 'Bank Account', 'Accounts Receivable', 'Other Current Assets', 'Fixed Assets'].includes(acc.accountType))
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -244,10 +244,10 @@ export const reportsRouter = router({
           }))
       );
 
-      // Group liabilities by type
+      // Group liabilities by type (Current Liabilities: AP, Credit Card, Other Current Liabilities)
       const currentLiabilities = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "liability" && acc.type === "current_liability")
+          .filter(acc => acc.category === "liability" && ['Accounts Payable', 'Credit Card', 'Other Current Liabilities'].includes(acc.accountType))
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -257,7 +257,7 @@ export const reportsRouter = router({
 
       const longTermLiabilities = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "liability" && acc.type === "long_term_liability")
+          .filter(acc => acc.category === "liability" && acc.accountType === "Other Liabilities")
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
