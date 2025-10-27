@@ -372,6 +372,8 @@
 ## NEW BUGS REPORTED BY USER
 - [x] Reports showing "Please sign in" - Fixed cookie domain setting
 - [x] Cookie persistence issue - Removed domain restriction from cookie
+- [x] Cookie not being set - FORCED cookie using direct Set-Cookie header (bypassed res.cookie())
+- [x] Added cookie-parser middleware to Express app
 - [ ] Journal Entry post button - User needs to post from Journal Entries list page, not create page
-- [ ] User to test: Logout, login again, then try accessing reports
+- [ ] User to test: Clear cache, login again, check if reports work now
 

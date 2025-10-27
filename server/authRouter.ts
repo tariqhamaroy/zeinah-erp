@@ -45,6 +45,16 @@ export const authRouter = router({
       return { success: true, userId };
     }),
 
+  // Test endpoint to check if user is authenticated
+  test: publicProcedure.query(async ({ ctx }) => {
+    return {
+      isAuthenticated: !!ctx.user,
+      user: ctx.user ? { id: ctx.user.id, email: ctx.user.email, role: ctx.user.role } : null,
+      hasCookie: !!ctx.req.cookies,
+      cookies: ctx.req.cookies,
+    };
+  }),
+
   // Login
   login: publicProcedure
     .input(
@@ -90,22 +100,21 @@ export const authRouter = router({
         expiresInMs: ONE_YEAR_MS,
       });
 
-      // Set session cookie using Express cookie method
+      // FORCE cookie by setting Set-Cookie header directly
       const cookieOptions = getSessionCookieOptions(ctx.req);
-      console.log('[auth.login] About to set cookie:', { 
+      const cookieValue = `${COOKIE_NAME}=${sessionToken}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${ONE_YEAR_MS / 1000}${cookieOptions.secure ? '; Secure' : ''}`;
+      
+      console.log('[auth.login] FORCING cookie with direct header:', { 
         cookieName: COOKIE_NAME, 
-        hasToken: !!sessionToken,
+        cookieValue: cookieValue.substring(0, 100) + '...',
         hasRes: !!ctx.res,
-        hasCookieMethod: typeof (ctx.res as any).cookie,
-        cookieOptions 
+        hasSetHeader: typeof ctx.res.setHeader
       });
       
-      (ctx.res as any).cookie(COOKIE_NAME, sessionToken, {
-        ...cookieOptions,
-        maxAge: ONE_YEAR_MS,
-      });
+      // Force set the cookie header
+      ctx.res.setHeader('Set-Cookie', cookieValue);
       
-      console.log('[auth.login] Cookie set successfully');
+      console.log('[auth.login] Cookie FORCED successfully');
 
       // Return user data (password excluded)
       const { password, ...userData } = user;
