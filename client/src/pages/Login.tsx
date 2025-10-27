@@ -26,7 +26,8 @@ export default function Login() {
       {
         onSuccess: (data) => {
           toast.success("Login successful!");
-          // Store user data in localStorage
+          // Store JWT token and user data in localStorage
+          localStorage.setItem("token", data.token);
           localStorage.setItem("user", JSON.stringify(data.user));
           // Redirect based on role
           if (data.user.role === "admin") {

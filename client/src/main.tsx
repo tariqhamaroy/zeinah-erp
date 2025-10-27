@@ -43,9 +43,19 @@ const trpcClient = trpc.createClient({
       url: "/api/trpc",
       transformer: superjson,
       fetch(input, init) {
+        // Get JWT token from localStorage
+        const token = localStorage.getItem("token");
+        const headers = {
+          ...(init?.headers || {}),
+        };
+        // Add Authorization header if token exists
+        if (token) {
+          headers["Authorization"] = `Bearer ${token}`;
+        }
         return globalThis.fetch(input, {
           ...(init ?? {}),
-          credentials: "include",
+          headers,
+          credentials: "include", // Keep for compatibility
         });
       },
     }),

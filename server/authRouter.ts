@@ -100,27 +100,14 @@ export const authRouter = router({
         expiresInMs: ONE_YEAR_MS,
       });
 
-      // FORCE cookie by setting Set-Cookie header directly
-      const cookieOptions = getSessionCookieOptions(ctx.req);
-      const cookieValue = `${COOKIE_NAME}=${sessionToken}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${ONE_YEAR_MS / 1000}${cookieOptions.secure ? '; Secure' : ''}`;
-      
-      console.log('[auth.login] FORCING cookie with direct header:', { 
-        cookieName: COOKIE_NAME, 
-        cookieValue: cookieValue.substring(0, 100) + '...',
-        hasRes: !!ctx.res,
-        hasSetHeader: typeof ctx.res.setHeader
-      });
-      
-      // Force set the cookie header
-      ctx.res.setHeader('Set-Cookie', cookieValue);
-      
-      console.log('[auth.login] Cookie FORCED successfully');
+      // Return JWT token instead of setting cookie
+      console.log('[auth.login] Returning JWT token to client');
 
-      // Return user data (password excluded)
+      // Return user data and JWT token (password excluded)
       const { password, ...userData } = user;
       return {
-        success: true,
         user: userData,
+        token: sessionToken, // Return JWT token to client
       };
     }),
 

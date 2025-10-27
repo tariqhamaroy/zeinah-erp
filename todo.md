@@ -377,3 +377,16 @@
 - [ ] Journal Entry post button - User needs to post from Journal Entries list page, not create page
 - [ ] User to test: Clear cache, login again, check if reports work now
 
+
+
+
+## IMPLEMENTING JWT TOKEN AUTHENTICATION (Replacing broken cookie system) - ✅ COMPLETE!
+- [x] Modified authRouter.login to return JWT token instead of setting cookie
+- [x] Updated Login.tsx to store JWT in localStorage
+- [x] Updated TRPC client to send Authorization header with JWT
+- [x] Updated sdk.authenticateRequest to read JWT from Authorization header (with cookie fallback)
+- [x] Server restarted with new JWT authentication system
+- [ ] User to test: Clear localStorage, login, check if reports work
+- [ ] Verify token is stored in localStorage after login
+- [ ] Verify all protected routes work with new auth system
+
