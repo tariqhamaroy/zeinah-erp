@@ -23,6 +23,106 @@ export default function BalanceSheet() {
     toast.info("Export functionality coming soon");
   };
 
+  // Classify assets
+  const classifyAssets = () => {
+    const classified = {
+      current: [],
+      fixed: []
+    };
+
+    if (balanceSheet?.assets) {
+      balanceSheet.assets.forEach((asset: any) => {
+        const accountType = asset.accountType?.toLowerCase() || '';
+        
+        if (accountType.includes('current') || accountType.includes('cash') || accountType.includes('receivable') || accountType.includes('inventory')) {
+          classified.current.push(asset);
+        } else if (accountType.includes('fixed') || accountType.includes('property') || accountType.includes('equipment')) {
+          classified.fixed.push(asset);
+        } else {
+          classified.current.push(asset);
+        }
+      });
+    }
+
+    return classified;
+  };
+
+  // Classify liabilities
+  const classifyLiabilities = () => {
+    const classified = {
+      current: [],
+      longterm: []
+    };
+
+    if (balanceSheet?.liabilities) {
+      balanceSheet.liabilities.forEach((liability: any) => {
+        const accountType = liability.accountType?.toLowerCase() || '';
+        
+        if (accountType.includes('current') || accountType.includes('payable') || accountType.includes('short')) {
+          classified.current.push(liability);
+        } else if (accountType.includes('long') || accountType.includes('term') || accountType.includes('mortgage')) {
+          classified.longterm.push(liability);
+        } else {
+          classified.current.push(liability);
+        }
+      });
+    }
+
+    return classified;
+  };
+
+  const classifiedAssets = classifyAssets();
+  const classifiedLiabilities = classifyLiabilities();
+
+  const totalCurrentAssets = classifiedAssets.current.reduce((sum: number, a: any) => sum + a.amount, 0);
+  const totalFixedAssets = classifiedAssets.fixed.reduce((sum: number, a: any) => sum + a.amount, 0);
+  const totalCurrentLiabilities = classifiedLiabilities.current.reduce((sum: number, l: any) => sum + l.amount, 0);
+  const totalLongTermLiabilities = classifiedLiabilities.longterm.reduce((sum: number, l: any) => sum + l.amount, 0);
+
+  const renderAssetCategory = (title: string, assets: any[], subtotal: number) => {
+    if (assets.length === 0) return null;
+    
+    return (
+      <>
+        <div className="font-semibold bg-gray-50 px-2 py-1 mt-2">{title}</div>
+        {assets.map((account: any) => (
+          <div key={account.accountId} className="grid grid-cols-12 px-2">
+            <div className="col-span-8 pl-2">{account.accountName}</div>
+            <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+          </div>
+        ))}
+        <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1 mb-1">
+          <div className="col-span-8 pl-2">Subtotal {title}</div>
+          <div className="col-span-4 text-right border-b border-gray-400 pb-1">
+            {subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </div>
+        </div>
+      </>
+    );
+  };
+
+  const renderLiabilityCategory = (title: string, liabilities: any[], subtotal: number) => {
+    if (liabilities.length === 0) return null;
+    
+    return (
+      <>
+        <div className="font-semibold bg-gray-50 px-2 py-1 mt-2">{title}</div>
+        {liabilities.map((account: any) => (
+          <div key={account.accountId} className="grid grid-cols-12 px-2">
+            <div className="col-span-8 pl-2">{account.accountName}</div>
+            <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+          </div>
+        ))}
+        <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1 mb-1">
+          <div className="col-span-8 pl-2">Subtotal {title}</div>
+          <div className="col-span-4 text-right border-b border-gray-400 pb-1">
+            {subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </div>
+        </div>
+      </>
+    );
+  };
+
   return (
     <div className="container mx-auto py-8">
       {/* Header - No Print */}
@@ -79,12 +179,8 @@ export default function BalanceSheet() {
           <div className="space-y-1 text-sm font-mono">
             <div className="font-bold bg-purple-100 px-2 py-1 text-lg">ASSETS</div>
             
-            {balanceSheet?.assets?.map((account: any) => (
-              <div key={account.accountId} className="grid grid-cols-12 px-2">
-                <div className="col-span-8 pl-2">{account.accountName}</div>
-                <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-              </div>
-            ))}
+            {renderAssetCategory("Current Assets", classifiedAssets.current, totalCurrentAssets)}
+            {renderAssetCategory("Fixed Assets", classifiedAssets.fixed, totalFixedAssets)}
             
             <div className="grid grid-cols-12 px-2 font-bold bg-purple-50 py-2 mt-2 border-t-2 border-purple-300">
               <div className="col-span-8">Total Assets</div>
@@ -98,17 +194,13 @@ export default function BalanceSheet() {
           <div className="space-y-1 text-sm font-mono">
             <div className="font-bold bg-indigo-100 px-2 py-1 text-lg">LIABILITIES & EQUITY</div>
             
-            {/* Liabilities Section */}
-            <div className="font-semibold bg-gray-50 px-2 py-1 mt-2">Liabilities</div>
-            {balanceSheet?.liabilities?.map((account: any) => (
-              <div key={account.accountId} className="grid grid-cols-12 px-2">
-                <div className="col-span-8 pl-2">{account.accountName}</div>
-                <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-              </div>
-            ))}
-            <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
-              <div className="col-span-8 pl-2">Total Liabilities</div>
-              <div className="col-span-4 text-right border-b border-gray-400 pb-1">
+            {/* Classified Liabilities Section */}
+            {renderLiabilityCategory("Current Liabilities", classifiedLiabilities.current, totalCurrentLiabilities)}
+            {renderLiabilityCategory("Long-Term Liabilities", classifiedLiabilities.longterm, totalLongTermLiabilities)}
+            
+            <div className="grid grid-cols-12 px-2 font-bold border-t-2 border-gray-400 pt-2 mt-2">
+              <div className="col-span-8">Total Liabilities</div>
+              <div className="col-span-4 text-right border-b-2 border-gray-600 pb-1">
                 {(balanceSheet?.totalLiabilities || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
             </div>

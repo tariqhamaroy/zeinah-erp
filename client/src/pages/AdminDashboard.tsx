@@ -41,6 +41,7 @@ export default function AdminDashboard() {
   const [showCreateUserDialog, setShowCreateUserDialog] = useState(false);
   const [newUserName, setNewUserName] = useState("");
   const [newUserEmail, setNewUserEmail] = useState("");
+  const [showClearCoADialog, setShowClearCoADialog] = useState(false);
 
   const { data: companies, isLoading: companiesLoading, refetch: refetchCompanies } = trpc.company.listAll.useQuery(undefined, {
     enabled: isAuthenticated && user?.role === "admin",
@@ -128,6 +129,18 @@ export default function AdminDashboard() {
       setNewUserName("");
       setNewUserEmail("");
       setNewPassword("");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const clearCoAMutation = trpc.company.clearChartOfAccounts.useMutation({
+    onSuccess: () => {
+      toast.success("Chart of Accounts cleared successfully");
+      refetchCompanies();
+      setShowClearCoADialog(false);
+      setSelectedCompany(null);
     },
     onError: (error) => {
       toast.error(error.message);
@@ -480,6 +493,15 @@ export default function AdminDashboard() {
                                   className="text-white hover:bg-white/10"
                                 >
                                   Update Payment
+                                </DropdownMenuItem>
+                                <DropdownMenuItem 
+                                  onClick={() => {
+                                    setSelectedCompany(company);
+                                    setShowClearCoADialog(true);
+                                  }}
+                                  className="text-red-400 hover:bg-red-500/20"
+                                >
+                                  Clear Chart of Accounts
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -925,6 +947,43 @@ export default function AdminDashboard() {
               className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600"
             >
               Create User
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Clear Chart of Accounts Dialog */}
+      <Dialog open={showClearCoADialog} onOpenChange={setShowClearCoADialog}>
+        <DialogContent className="bg-gradient-to-br from-slate-900 to-slate-800 border-white/20 text-white">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent">
+              Clear Chart of Accounts
+            </DialogTitle>
+            <DialogDescription className="text-gray-300">
+              Are you sure you want to delete all chart of accounts for {selectedCompany?.name}?
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
+              <p className="text-red-400 font-semibold">Warning: This action cannot be undone!</p>
+              <p className="text-gray-300 text-sm mt-2">
+                This will permanently delete all chart of accounts entries for this company.
+              </p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowClearCoADialog(false)} className="border-white/20 text-white hover:bg-white/10">
+              Cancel
+            </Button>
+            <Button 
+              onClick={() => {
+                if (selectedCompany) {
+                  clearCoAMutation.mutate({ companyId: selectedCompany.id });
+                }
+              }}
+              className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600"
+            >
+              Clear Chart of Accounts
             </Button>
           </DialogFooter>
         </DialogContent>

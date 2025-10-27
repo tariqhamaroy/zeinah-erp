@@ -279,3 +279,11 @@
 - [ ] Add "Create First Account" or "Import Chart of Accounts" button
 - [ ] Test all menu items to ensure no blank pages
 
+
+
+
+## NEW FEATURES COMPLETED ✅
+- [x] Add Clear Chart of Accounts button in Admin Portal (Companies tab)
+- [x] Add expense classification to Income Statement (Operating, Administrative, Selling, Financial, Other)
+- [x] Add asset/liability classification to Balance Sheet (Current/Fixed Assets, Current/Long-term Liabilities)
+
