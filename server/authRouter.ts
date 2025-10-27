@@ -150,13 +150,21 @@ export const authRouter = router({
     }
     // Return user without password
     const { password, ...userData } = ctx.user;
+    console.log('[auth.me] Returning user data:', { 
+      id: userData.id, 
+      email: userData.email, 
+      companyId: userData.companyId,
+      hasCompanyId: 'companyId' in userData,
+      allKeys: Object.keys(userData)
+    });
     return userData;
   }),
 
   // Logout
   logout: publicProcedure.mutation(async ({ ctx }) => {
-    // Clear session cookie
-    ctx.res.clearCookie(COOKIE_NAME);
+    // Clear session cookie with proper options
+    const cookieOptions = getSessionCookieOptions(ctx.req);
+    ctx.res.clearCookie(COOKIE_NAME, cookieOptions);
     return { success: true };
   }),
 });

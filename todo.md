@@ -210,3 +210,35 @@
 - [ ] Add payment tracking and invoice generation for subscriptions
 - [ ] Add payment amount tracking (amount paid, outstanding balance)
 - [ ] Add payment history log for each company
+
+
+
+## CRITICAL BUG - Client Dashboard Not Loading
+- [x] Fix missing companyId in user authentication object
+- [x] Verify database schema has companyId field in users table
+- [x] Trace authentication flow from database query to frontend
+- [x] Ensure auth.me endpoint returns companyId field
+- [x] Add auto-refetch logic when companyId is missing
+- [x] Enable refetchOnWindowFocus in useAuth hook
+- [x] Add detailed logging to auth.me endpoint
+- [x] Test client dashboard loads company data correctly - WORKING!
+- [ ] Verify financial reports display opening balances from chart of accounts
+
+
+
+
+## BUG FIX - Session not reflecting updated companyId
+- [x] Modify SDK to always fetch fresh user data from database (not cached in session)
+- [x] Update all existing users to link them to companies based on email match
+- [x] Enable refetchOnWindowFocus in useAuth hook to pick up database changes
+- [x] Fix infinite refetch loop by using useRef to track refetch state
+- [ ] Test that dashboard loads immediately after database update without requiring re-login
+
+
+
+
+## BUG - API Validation Errors
+- [ ] Fix company.updatePayment API receiving NaN for amountPaid field
+- [ ] Add proper validation and default values for payment amount fields
+- [ ] Fix 400/401/415 errors in company and auth endpoints
+

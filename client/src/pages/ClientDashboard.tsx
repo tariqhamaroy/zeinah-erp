@@ -14,16 +14,38 @@ import {
   LogOut
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useEffect, useRef } from "react";
 
 export default function ClientDashboard() {
-  const { user, isAuthenticated, loading } = useAuth();
+  const { user, isAuthenticated, loading, refresh } = useAuth();
+  const hasRefetched = useRef(false);
+  
+  // Auto-refetch user data if companyId is missing (fixes stale session cache)
+  // Only refetch once to avoid infinite loop
+  useEffect(() => {
+    if (isAuthenticated && user && !user.companyId && !loading && !hasRefetched.current) {
+      console.log('[ClientDashboard] CompanyId missing, refetching user data...');
+      hasRefetched.current = true;
+      refresh();
+    }
+  }, [isAuthenticated, user, loading, refresh]);
   
   console.log('[ClientDashboard] Render:', { user, isAuthenticated, loading });
+  console.log('[ClientDashboard] User companyId:', user?.companyId, 'Type:', typeof user?.companyId);
   const [, setLocation] = useLocation();
 
-  const { data: company, isLoading: companyLoading } = trpc.company.getMy.useQuery(undefined, {
+  const { data: company, isLoading: companyLoading, error: companyError } = trpc.company.getMy.useQuery(undefined, {
     enabled: isAuthenticated && !!user?.companyId,
+    retry: false,
+    onError: (error) => {
+      console.error('[ClientDashboard] Company query error:', error);
+    },
+    onSuccess: (data) => {
+      console.log('[ClientDashboard] Company loaded:', data);
+    },
   });
+  
+  console.log('[ClientDashboard] Company query state:', { companyLoading, companyError, hasCompanyId: !!user?.companyId });
 
   const { data: accounts } = trpc.chartOfAccounts.list.useQuery(undefined, {
     enabled: isAuthenticated && !!user?.companyId,
@@ -62,7 +84,7 @@ export default function ClientDashboard() {
   }
 
   if (loading || companyLoading) {
-    console.log('[ClientDashboard] Loading...', { loading, companyLoading });
+    console.log('[ClientDashboard] Loading...', { loading, companyLoading, companyError });
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
