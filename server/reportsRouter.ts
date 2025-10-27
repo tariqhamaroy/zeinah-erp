@@ -136,9 +136,53 @@ export const reportsRouter = router({
           }))
       );
 
-      const expenses = await Promise.all(
+      // Import expense type constants
+      const { OPERATING_EXPENSE_TYPES, ADMINISTRATIVE_EXPENSE_TYPES, SELLING_EXPENSE_TYPES, FINANCIAL_EXPENSE_TYPES } = await import('../shared/accountTypes');
+
+      // Classify expenses by type
+      const operatingExpenses = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "expense")
+          .filter(acc => acc.category === "expense" && OPERATING_EXPENSE_TYPES.includes(acc.accountType))
+          .map(async (acc) => ({
+            accountId: acc.id,
+            accountName: acc.name,
+            amount: await getAccountBalance(acc.id, 'expense'),
+          }))
+      );
+
+      const administrativeExpenses = await Promise.all(
+        accountsList
+          .filter(acc => acc.category === "expense" && ADMINISTRATIVE_EXPENSE_TYPES.includes(acc.accountType))
+          .map(async (acc) => ({
+            accountId: acc.id,
+            accountName: acc.name,
+            amount: await getAccountBalance(acc.id, 'expense'),
+          }))
+      );
+
+      const sellingExpenses = await Promise.all(
+        accountsList
+          .filter(acc => acc.category === "expense" && SELLING_EXPENSE_TYPES.includes(acc.accountType))
+          .map(async (acc) => ({
+            accountId: acc.id,
+            accountName: acc.name,
+            amount: await getAccountBalance(acc.id, 'expense'),
+          }))
+      );
+
+      const financialExpenses = await Promise.all(
+        accountsList
+          .filter(acc => acc.category === "expense" && FINANCIAL_EXPENSE_TYPES.includes(acc.accountType))
+          .map(async (acc) => ({
+            accountId: acc.id,
+            accountName: acc.name,
+            amount: await getAccountBalance(acc.id, 'expense'),
+          }))
+      );
+
+      const otherExpenses = await Promise.all(
+        accountsList
+          .filter(acc => acc.category === "expense" && ![...OPERATING_EXPENSE_TYPES, ...ADMINISTRATIVE_EXPENSE_TYPES, ...SELLING_EXPENSE_TYPES, ...FINANCIAL_EXPENSE_TYPES].includes(acc.accountType))
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -148,18 +192,36 @@ export const reportsRouter = router({
 
       const totalRevenue = revenue.reduce((sum, item) => sum + item.amount, 0);
       const totalCostOfSales = costOfSales.reduce((sum, item) => sum + item.amount, 0);
-      const totalExpenses = expenses.reduce((sum, item) => sum + item.amount, 0);
+      
+      const totalOperatingExpenses = operatingExpenses.reduce((sum, item) => sum + item.amount, 0);
+      const totalAdministrativeExpenses = administrativeExpenses.reduce((sum, item) => sum + item.amount, 0);
+      const totalSellingExpenses = sellingExpenses.reduce((sum, item) => sum + item.amount, 0);
+      const totalFinancialExpenses = financialExpenses.reduce((sum, item) => sum + item.amount, 0);
+      const totalOtherExpenses = otherExpenses.reduce((sum, item) => sum + item.amount, 0);
+      const totalExpenses = totalOperatingExpenses + totalAdministrativeExpenses + totalSellingExpenses + totalFinancialExpenses + totalOtherExpenses;
+      
       const grossProfit = totalRevenue - totalCostOfSales;
+      const operatingIncome = grossProfit - totalOperatingExpenses;
       const netProfit = grossProfit - totalExpenses;
 
       return {
         revenue: revenue.filter(r => r.amount > 0),
         costOfSales: costOfSales.filter(c => c.amount > 0),
-        expenses: expenses.filter(e => e.amount > 0),
+        operatingExpenses: operatingExpenses.filter(e => e.amount > 0),
+        administrativeExpenses: administrativeExpenses.filter(e => e.amount > 0),
+        sellingExpenses: sellingExpenses.filter(e => e.amount > 0),
+        financialExpenses: financialExpenses.filter(e => e.amount > 0),
+        otherExpenses: otherExpenses.filter(e => e.amount > 0),
         totalRevenue,
         totalCostOfSales,
+        totalOperatingExpenses,
+        totalAdministrativeExpenses,
+        totalSellingExpenses,
+        totalFinancialExpenses,
+        totalOtherExpenses,
         totalExpenses,
         grossProfit,
+        operatingIncome,
         netProfit,
       };
     }),

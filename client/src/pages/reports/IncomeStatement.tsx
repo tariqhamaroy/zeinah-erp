@@ -143,16 +143,104 @@ export default function IncomeStatement() {
           </div>
 
           {/* Operating Expenses Section */}
-          <div className="font-bold bg-gray-100 px-2 py-1 mt-4">Operating Expenses</div>
-          {incomeStatement?.expenses?.map((account: any) => (
-            <div key={account.accountId} className="grid grid-cols-12 px-2">
-              <div className="col-span-8 pl-4">{account.accountName}</div>
-              <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-            </div>
-          ))}
-          <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
-            <div className="col-span-8 pl-4">Total Operating Expenses</div>
-            <div className="col-span-4 text-right border-b border-gray-400 pb-1">
+          {incomeStatement?.operatingExpenses && incomeStatement.operatingExpenses.length > 0 && (
+            <>
+              <div className="font-bold bg-gray-100 px-2 py-1 mt-4">Operating Expenses</div>
+              {incomeStatement.operatingExpenses.map((account: any) => (
+                <div key={account.accountId} className="grid grid-cols-12 px-2">
+                  <div className="col-span-8 pl-4">{account.accountName}</div>
+                  <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+              ))}
+              <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
+                <div className="col-span-8 pl-4">Total Operating Expenses</div>
+                <div className="col-span-4 text-right">
+                  {(incomeStatement?.totalOperatingExpenses || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Administrative Expenses Section */}
+          {incomeStatement?.administrativeExpenses && incomeStatement.administrativeExpenses.length > 0 && (
+            <>
+              <div className="font-bold bg-gray-100 px-2 py-1 mt-4">Administrative Expenses</div>
+              {incomeStatement.administrativeExpenses.map((account: any) => (
+                <div key={account.accountId} className="grid grid-cols-12 px-2">
+                  <div className="col-span-8 pl-4">{account.accountName}</div>
+                  <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+              ))}
+              <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
+                <div className="col-span-8 pl-4">Total Administrative Expenses</div>
+                <div className="col-span-4 text-right">
+                  {(incomeStatement?.totalAdministrativeExpenses || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Selling Expenses Section */}
+          {incomeStatement?.sellingExpenses && incomeStatement.sellingExpenses.length > 0 && (
+            <>
+              <div className="font-bold bg-gray-100 px-2 py-1 mt-4">Selling Expenses</div>
+              {incomeStatement.sellingExpenses.map((account: any) => (
+                <div key={account.accountId} className="grid grid-cols-12 px-2">
+                  <div className="col-span-8 pl-4">{account.accountName}</div>
+                  <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+              ))}
+              <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
+                <div className="col-span-8 pl-4">Total Selling Expenses</div>
+                <div className="col-span-4 text-right">
+                  {(incomeStatement?.totalSellingExpenses || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Financial Expenses Section */}
+          {incomeStatement?.financialExpenses && incomeStatement.financialExpenses.length > 0 && (
+            <>
+              <div className="font-bold bg-gray-100 px-2 py-1 mt-4">Financial Expenses</div>
+              {incomeStatement.financialExpenses.map((account: any) => (
+                <div key={account.accountId} className="grid grid-cols-12 px-2">
+                  <div className="col-span-8 pl-4">{account.accountName}</div>
+                  <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+              ))}
+              <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
+                <div className="col-span-8 pl-4">Total Financial Expenses</div>
+                <div className="col-span-4 text-right">
+                  {(incomeStatement?.totalFinancialExpenses || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Other Expenses Section */}
+          {incomeStatement?.otherExpenses && incomeStatement.otherExpenses.length > 0 && (
+            <>
+              <div className="font-bold bg-gray-100 px-2 py-1 mt-4">Other Expenses</div>
+              {incomeStatement.otherExpenses.map((account: any) => (
+                <div key={account.accountId} className="grid grid-cols-12 px-2">
+                  <div className="col-span-8 pl-4">{account.accountName}</div>
+                  <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+              ))}
+              <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
+                <div className="col-span-8 pl-4">Total Other Expenses</div>
+                <div className="col-span-4 text-right">
+                  {(incomeStatement?.totalOtherExpenses || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Total Expenses */}
+          <div className="grid grid-cols-12 px-2 font-bold bg-gray-200 py-2 mt-2">
+            <div className="col-span-8">Total Expenses</div>
+            <div className="col-span-4 text-right border-b-2 border-gray-600 pb-1">
               {(incomeStatement?.totalExpenses || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
           </div>

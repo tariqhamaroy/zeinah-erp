@@ -490,3 +490,15 @@
 - [ ] Update Chart of Accounts page UI to show accountType dropdown (future enhancement)
 - [ ] Update database schema to use enum (requires migration - future enhancement)
 
+
+
+
+## FIX INCOME STATEMENT - Add Expense Classification - ✅ COMPLETE!
+- [x] Classified expenses by type (Operating, Administrative, Selling, Financial, Other)
+- [x] Added subtotals for each expense category
+- [x] Added Operating Income calculation (Gross Profit - Operating Expenses)
+- [x] Added Total Expenses section
+- [x] Updated backend to group expenses by accountType using standardized constants
+- [x] Updated frontend to display each expense category with subtotals
+- [x] Expense sections only show if they have data (conditional rendering)
+
