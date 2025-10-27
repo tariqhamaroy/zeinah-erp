@@ -440,3 +440,21 @@
 - [x] Update all report pages to fetch and display actual company name in header - COMPLETE
 - [ ] Show company logo if available - TODO (future enhancement)
 
+
+
+
+## Bug - Reports Showing Blank Pages
+- [x] Investigate why all financial report pages are showing blank - RESOLVED (pages are working, showing "No data" message is expected)
+- [x] Check browser console for JavaScript errors - No errors found
+- [x] Verify API endpoints are returning data correctly - Working correctly
+- [x] Check component rendering and data loading states - All rendering properly
+
+
+
+
+## Reports Dashboard - Remove Tax & Analytics Links
+- [x] Update Reports dashboard to show ONLY financial statements (Trial Balance, Income Statement, Balance Sheet, Cash Flow, Equity Statement) - COMPLETE
+- [x] Remove VAT Report and Corporate Tax Report links from Reports page (they have their own menu items) - COMPLETE
+- [x] Remove Financial Ratios link from Reports page (it has its own menu item) - COMPLETE
+- [x] Keep Reports page focused on core financial statements only - COMPLETE
+
