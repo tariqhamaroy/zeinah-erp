@@ -404,3 +404,39 @@
 - [x] Add defensive checks for date formatting across all employee-related pages - COMPLETE
 - [x] Backend now returns dates as ISO strings for consistency - FIXED
 
+
+
+
+## Reports Restructuring - Separate Pages for Each Report
+- [x] Create /reports/trial-balance page with dedicated Trial Balance report - COMPLETE
+- [x] Create /reports/income-statement page with dedicated Income Statement - COMPLETE
+- [x] Create /reports/balance-sheet page with dedicated Balance Sheet - COMPLETE
+- [x] Create /reports/cash-flow page with dedicated Cash Flow Statement - COMPLETE
+- [x] Create /reports/equity-statement page with dedicated Equity Statement - COMPLETE
+- [x] Convert main /reports page to a dashboard with cards linking to each report - COMPLETE
+- [x] Add navigation/breadcrumbs for easy access between reports - COMPLETE with Back buttons
+- [x] Keep VAT Report and Corporate Tax Report on their existing pages - COMPLETE
+- [x] Update router configuration with nested routes - COMPLETE
+
+
+
+## Professional Report Formatting - Multi-Column Layout
+- [x] Update Income Statement with multi-column format (3-4 columns for calculations) - COMPLETE
+- [x] Add hierarchical indentation for sub-items - COMPLETE
+- [x] Show intermediate calculations in separate columns - COMPLETE
+- [x] Add proper subtotals and running totals - COMPLETE
+- [x] Add professional line formatting (single/double underlines) - COMPLETE
+- [x] Update Balance Sheet with professional format - COMPLETE
+- [x] Update Cash Flow Statement with professional format - COMPLETE
+- [x] Update Trial Balance with professional format - COMPLETE
+- [x] Update Equity Statement with professional format - COMPLETE
+- [x] Add company header with logo and report title - COMPLETE (company name displayed)
+- [x] Add period information in header - COMPLETE
+
+
+
+## Report Header - Show Client Company Name
+- [x] Add API endpoint to get current user's company information - COMPLETE (company.getMy)
+- [x] Update all report pages to fetch and display actual company name in header - COMPLETE
+- [ ] Show company logo if available - TODO (future enhancement)
+
