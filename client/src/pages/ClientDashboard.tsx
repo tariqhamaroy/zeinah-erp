@@ -148,8 +148,12 @@ export default function ClientDashboard() {
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => setLocation("/")}>Home</Button>
             <Button variant="outline" onClick={async () => {
+              // Clear JWT token from localStorage
+              localStorage.removeItem('authToken');
+              // Call logout API
               await fetch('/api/trpc/auth.logout', { method: 'POST', credentials: 'include' });
-              setLocation('/');
+              // Redirect to homepage
+              window.location.href = '/';
             }}>
               <LogOut className="h-4 w-4 mr-2" />
               Logout

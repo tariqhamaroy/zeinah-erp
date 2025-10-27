@@ -103,8 +103,12 @@ export default function AdminDashboard() {
               <Button
                 variant="outline"
                 onClick={async () => {
+                  // Clear JWT token from localStorage
+                  localStorage.removeItem('authToken');
+                  // Call logout API
                   await fetch('/api/trpc/auth.logout', { method: 'POST', credentials: 'include' });
-                  setLocation('/');
+                  // Redirect to homepage
+                  window.location.href = '/';
                 }}
                 className="border-white/20 text-white hover:bg-white/10"
               >
