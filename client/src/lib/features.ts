@@ -191,14 +191,7 @@ export const features: Feature[] = [
     minTier: "basic",
     description: "Upload and manage documents"
   },
-  {
-    id: "ai-document-upload",
-    label: "AI Document Processing",
-    path: "/ai-document-upload",
-    icon: Upload,
-    minTier: "primary",
-    description: "AI-powered automatic journal entry generation"
-  },
+
 ];
 
 export function getAvailableFeatures(userTier: SubscriptionTier | undefined): Feature[] {

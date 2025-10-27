@@ -32,7 +32,7 @@ import Payroll from "./pages/Payroll";
 import AccountsReceivable from "./pages/AccountsReceivable";
 import BankReconciliation from "./pages/BankReconciliation";
 import VendorReconciliation from "./pages/VendorReconciliation";
-import AIDocumentUpload from "./pages/AIDocumentUpload";
+
 import DashboardLayout from "./components/DashboardLayout";
 
 function Router() {
@@ -61,9 +61,7 @@ function Router() {
       <Route path="/documents">
         <DashboardLayout><Documents /></DashboardLayout>
       </Route>
-      <Route path="/ai-document-upload">
-        <DashboardLayout><AIDocumentUpload /></DashboardLayout>
-      </Route>
+
       <Route path="/reports" nest>
         <Route path="/">
           <DashboardLayout><Reports /></DashboardLayout>
