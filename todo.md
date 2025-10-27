@@ -460,3 +460,33 @@
 - [x] Long-term Liabilities: Other Liabilities
 - [ ] Test Balance Sheet to verify proper classification
 
+
+
+
+## BUG - Balance Sheet Current Assets showing 0.00
+- [ ] Cash accounts (Adcb, Petty Cash, Payment Link) showing in Other Assets instead of Current Assets
+- [ ] Check accountType values for these accounts in database
+- [ ] Update classification logic to match actual accountType values from Excel
+- [ ] Verify all cash and bank accounts show in Current Assets section
+
+
+
+
+## IMPORT CORRECTED CHART OF ACCOUNTS
+- [ ] Import new Excel file with corrected accountType values
+- [ ] Delete existing chart of accounts for company 60001
+- [ ] Import corrected data from chartofaccounts_CORRECTED_FINAL.xlsx
+- [ ] Verify Balance Sheet shows correct classification after import
+- [ ] Test all reports with new data
+
+
+
+
+## STANDARDIZE ACCOUNT TYPES SYSTEM-WIDE - ✅ COMPLETE!
+- [x] Created definitive list of accountType values in shared/accountTypes.ts
+- [x] Updated Balance Sheet code to use standardized accountType constants
+- [x] Created Excel template with correct accountType values and instructions
+- [x] Documented all standard accountType values in template
+- [ ] Update Chart of Accounts page UI to show accountType dropdown (future enhancement)
+- [ ] Update database schema to use enum (requires migration - future enhancement)
+

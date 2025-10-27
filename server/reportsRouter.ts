@@ -213,10 +213,13 @@ export const reportsRouter = router({
         }
       };
 
+      // Import standardized account types
+      const { CURRENT_ASSET_TYPES, FIXED_ASSET_TYPES, CURRENT_LIABILITY_TYPES, LONG_TERM_LIABILITY_TYPES } = await import('../shared/accountTypes');
+
       // Group assets by type (Current Assets: Cash, Bank, AR, Other Current Assets)
       const currentAssets = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "asset" && ['Cash', 'Bank Account', 'Accounts Receivable', 'Other Current Assets'].includes(acc.accountType))
+          .filter(acc => acc.category === "asset" && CURRENT_ASSET_TYPES.includes(acc.accountType))
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -226,7 +229,7 @@ export const reportsRouter = router({
 
       const fixedAssets = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "asset" && acc.accountType === "Fixed Assets")
+          .filter(acc => acc.category === "asset" && FIXED_ASSET_TYPES.includes(acc.accountType))
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -236,7 +239,7 @@ export const reportsRouter = router({
 
       const otherAssets = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "asset" && !['Cash', 'Bank Account', 'Accounts Receivable', 'Other Current Assets', 'Fixed Assets'].includes(acc.accountType))
+          .filter(acc => acc.category === "asset" && ![...CURRENT_ASSET_TYPES, ...FIXED_ASSET_TYPES].includes(acc.accountType))
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -247,7 +250,7 @@ export const reportsRouter = router({
       // Group liabilities by type (Current Liabilities: AP, Credit Card, Other Current Liabilities)
       const currentLiabilities = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "liability" && ['Accounts Payable', 'Credit Card', 'Other Current Liabilities'].includes(acc.accountType))
+          .filter(acc => acc.category === "liability" && CURRENT_LIABILITY_TYPES.includes(acc.accountType))
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -257,7 +260,7 @@ export const reportsRouter = router({
 
       const longTermLiabilities = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "liability" && acc.accountType === "Other Liabilities")
+          .filter(acc => acc.category === "liability" && LONG_TERM_LIABILITY_TYPES.includes(acc.accountType))
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,

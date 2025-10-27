@@ -1,0 +1,91 @@
+/**
+ * Standard Account Types for AFAQ Accounting System
+ * These values MUST be used in Excel imports and throughout the system
+ */
+
+export const ACCOUNT_TYPES = {
+  // Asset Types
+  CASH: "Cash",
+  BANK: "Bank",
+  ACCOUNTS_RECEIVABLE: "Accounts Receivable",
+  OTHER_CURRENT_ASSET: "Other Current Asset",
+  FIXED_ASSET: "Fixed Asset",
+  OTHER_ASSET: "Other Asset",
+  
+  // Liability Types
+  ACCOUNTS_PAYABLE: "Accounts Payable",
+  CREDIT_CARD: "Credit Card",
+  OTHER_CURRENT_LIABILITY: "Other Current Liability",
+  LONG_TERM_LIABILITY: "Long-term Liability",
+  OTHER_LIABILITY: "Other Liability",
+  
+  // Equity Types
+  EQUITY: "Equity",
+  RETAINED_EARNINGS: "Retained Earnings",
+  
+  // Revenue Types
+  REVENUE: "Revenue",
+  OTHER_INCOME: "Other Income",
+  
+  // Expense Types
+  EXPENSE: "Expense",
+  COST_OF_SALES: "Cost of Sales",
+} as const;
+
+export type AccountType = typeof ACCOUNT_TYPES[keyof typeof ACCOUNT_TYPES];
+
+// Grouped by category for dropdowns
+export const ACCOUNT_TYPES_BY_CATEGORY = {
+  asset: [
+    ACCOUNT_TYPES.CASH,
+    ACCOUNT_TYPES.BANK,
+    ACCOUNT_TYPES.ACCOUNTS_RECEIVABLE,
+    ACCOUNT_TYPES.OTHER_CURRENT_ASSET,
+    ACCOUNT_TYPES.FIXED_ASSET,
+    ACCOUNT_TYPES.OTHER_ASSET,
+  ],
+  liability: [
+    ACCOUNT_TYPES.ACCOUNTS_PAYABLE,
+    ACCOUNT_TYPES.CREDIT_CARD,
+    ACCOUNT_TYPES.OTHER_CURRENT_LIABILITY,
+    ACCOUNT_TYPES.LONG_TERM_LIABILITY,
+    ACCOUNT_TYPES.OTHER_LIABILITY,
+  ],
+  equity: [
+    ACCOUNT_TYPES.EQUITY,
+    ACCOUNT_TYPES.RETAINED_EARNINGS,
+  ],
+  revenue: [
+    ACCOUNT_TYPES.REVENUE,
+    ACCOUNT_TYPES.OTHER_INCOME,
+  ],
+  expense: [
+    ACCOUNT_TYPES.EXPENSE,
+  ],
+  cost_of_sales: [
+    ACCOUNT_TYPES.COST_OF_SALES,
+  ],
+};
+
+// For Balance Sheet classification
+export const CURRENT_ASSET_TYPES = [
+  ACCOUNT_TYPES.CASH,
+  ACCOUNT_TYPES.BANK,
+  ACCOUNT_TYPES.ACCOUNTS_RECEIVABLE,
+  ACCOUNT_TYPES.OTHER_CURRENT_ASSET,
+];
+
+export const FIXED_ASSET_TYPES = [
+  ACCOUNT_TYPES.FIXED_ASSET,
+];
+
+export const CURRENT_LIABILITY_TYPES = [
+  ACCOUNT_TYPES.ACCOUNTS_PAYABLE,
+  ACCOUNT_TYPES.CREDIT_CARD,
+  ACCOUNT_TYPES.OTHER_CURRENT_LIABILITY,
+];
+
+export const LONG_TERM_LIABILITY_TYPES = [
+  ACCOUNT_TYPES.LONG_TERM_LIABILITY,
+];
+
