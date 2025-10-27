@@ -352,3 +352,26 @@
 - [ ] Need to fix cookie sameSite/secure settings for Manus sandbox environment
 - [ ] Test complete login flow and verify reports load
 
+
+
+
+## SYSTEMATIC DIAGNOSIS - Blank Page Issue - PROGRESS
+- [x] Step 1: Cookie authentication WORKING - user can login successfully
+- [x] Step 2: User roles/permissions correct in database
+- [x] Step 3: Backend API working - company data loading correctly
+- [x] Step 4: Database connection working
+- [x] Step 6: Authentication flow WORKING - dashboard loads after login
+- [ ] Step 5: Reports and function pages showing BLANK - need to check specific page errors
+- [ ] Identify which report page user is viewing
+- [ ] Check browser console for JavaScript errors on blank pages
+- [ ] Fix the specific error causing blank pages
+
+
+
+
+## NEW BUGS REPORTED BY USER
+- [x] Reports showing "Please sign in" - Fixed cookie domain setting
+- [x] Cookie persistence issue - Removed domain restriction from cookie
+- [ ] Journal Entry post button - User needs to post from Journal Entries list page, not create page
+- [ ] User to test: Logout, login again, then try accessing reports
+

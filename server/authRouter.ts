@@ -92,11 +92,20 @@ export const authRouter = router({
 
       // Set session cookie using Express cookie method
       const cookieOptions = getSessionCookieOptions(ctx.req);
+      console.log('[auth.login] About to set cookie:', { 
+        cookieName: COOKIE_NAME, 
+        hasToken: !!sessionToken,
+        hasRes: !!ctx.res,
+        hasCookieMethod: typeof (ctx.res as any).cookie,
+        cookieOptions 
+      });
+      
       (ctx.res as any).cookie(COOKIE_NAME, sessionToken, {
         ...cookieOptions,
         maxAge: ONE_YEAR_MS,
       });
-      console.log('[auth.login] Cookie set:', { cookieName: COOKIE_NAME, hasToken: !!sessionToken });
+      
+      console.log('[auth.login] Cookie set successfully');
 
       // Return user data (password excluded)
       const { password, ...userData } = user;

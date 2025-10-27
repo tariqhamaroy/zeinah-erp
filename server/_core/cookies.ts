@@ -49,5 +49,6 @@ export function getSessionCookieOptions(
     // Use 'lax' for same-origin requests (frontend and backend on same domain)
     sameSite: "lax",
     secure: isSecure, // Use secure based on actual request protocol
+    domain: undefined, // Don't set domain to allow cookie on all subdomains
   };
 }
