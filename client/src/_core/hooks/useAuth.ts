@@ -19,7 +19,11 @@ export function useAuth(options?: UseAuthOptions) {
     refetchInterval: false,
   });
 
-  const logoutMutation = trpc.auth.logout.useMutation();
+  const logoutMutation = trpc.auth.logout.useMutation({
+    onSuccess: () => {
+      utils.auth.me.setData(undefined, null);
+    },
+  });
 
   const logout = useCallback(async () => {
     try {

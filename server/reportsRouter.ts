@@ -136,53 +136,9 @@ export const reportsRouter = router({
           }))
       );
 
-      // Import expense type constants
-      const { OPERATING_EXPENSE_TYPES, ADMINISTRATIVE_EXPENSE_TYPES, SELLING_EXPENSE_TYPES, FINANCIAL_EXPENSE_TYPES } = await import('../shared/accountTypes');
-
-      // Classify expenses by type
-      const operatingExpenses = await Promise.all(
+      const expenses = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "expense" && OPERATING_EXPENSE_TYPES.includes(acc.accountType))
-          .map(async (acc) => ({
-            accountId: acc.id,
-            accountName: acc.name,
-            amount: await getAccountBalance(acc.id, 'expense'),
-          }))
-      );
-
-      const administrativeExpenses = await Promise.all(
-        accountsList
-          .filter(acc => acc.category === "expense" && ADMINISTRATIVE_EXPENSE_TYPES.includes(acc.accountType))
-          .map(async (acc) => ({
-            accountId: acc.id,
-            accountName: acc.name,
-            amount: await getAccountBalance(acc.id, 'expense'),
-          }))
-      );
-
-      const sellingExpenses = await Promise.all(
-        accountsList
-          .filter(acc => acc.category === "expense" && SELLING_EXPENSE_TYPES.includes(acc.accountType))
-          .map(async (acc) => ({
-            accountId: acc.id,
-            accountName: acc.name,
-            amount: await getAccountBalance(acc.id, 'expense'),
-          }))
-      );
-
-      const financialExpenses = await Promise.all(
-        accountsList
-          .filter(acc => acc.category === "expense" && FINANCIAL_EXPENSE_TYPES.includes(acc.accountType))
-          .map(async (acc) => ({
-            accountId: acc.id,
-            accountName: acc.name,
-            amount: await getAccountBalance(acc.id, 'expense'),
-          }))
-      );
-
-      const otherExpenses = await Promise.all(
-        accountsList
-          .filter(acc => acc.category === "expense" && ![...OPERATING_EXPENSE_TYPES, ...ADMINISTRATIVE_EXPENSE_TYPES, ...SELLING_EXPENSE_TYPES, ...FINANCIAL_EXPENSE_TYPES].includes(acc.accountType))
+          .filter(acc => acc.category === "expense")
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -192,36 +148,18 @@ export const reportsRouter = router({
 
       const totalRevenue = revenue.reduce((sum, item) => sum + item.amount, 0);
       const totalCostOfSales = costOfSales.reduce((sum, item) => sum + item.amount, 0);
-      
-      const totalOperatingExpenses = operatingExpenses.reduce((sum, item) => sum + item.amount, 0);
-      const totalAdministrativeExpenses = administrativeExpenses.reduce((sum, item) => sum + item.amount, 0);
-      const totalSellingExpenses = sellingExpenses.reduce((sum, item) => sum + item.amount, 0);
-      const totalFinancialExpenses = financialExpenses.reduce((sum, item) => sum + item.amount, 0);
-      const totalOtherExpenses = otherExpenses.reduce((sum, item) => sum + item.amount, 0);
-      const totalExpenses = totalOperatingExpenses + totalAdministrativeExpenses + totalSellingExpenses + totalFinancialExpenses + totalOtherExpenses;
-      
+      const totalExpenses = expenses.reduce((sum, item) => sum + item.amount, 0);
       const grossProfit = totalRevenue - totalCostOfSales;
-      const operatingIncome = grossProfit - totalOperatingExpenses;
       const netProfit = grossProfit - totalExpenses;
 
       return {
         revenue: revenue.filter(r => r.amount > 0),
         costOfSales: costOfSales.filter(c => c.amount > 0),
-        operatingExpenses: operatingExpenses.filter(e => e.amount > 0),
-        administrativeExpenses: administrativeExpenses.filter(e => e.amount > 0),
-        sellingExpenses: sellingExpenses.filter(e => e.amount > 0),
-        financialExpenses: financialExpenses.filter(e => e.amount > 0),
-        otherExpenses: otherExpenses.filter(e => e.amount > 0),
+        expenses: expenses.filter(e => e.amount > 0),
         totalRevenue,
         totalCostOfSales,
-        totalOperatingExpenses,
-        totalAdministrativeExpenses,
-        totalSellingExpenses,
-        totalFinancialExpenses,
-        totalOtherExpenses,
         totalExpenses,
         grossProfit,
-        operatingIncome,
         netProfit,
       };
     }),
@@ -275,13 +213,9 @@ export const reportsRouter = router({
         }
       };
 
-      // Import standardized account types
-      const { CURRENT_ASSET_TYPES, FIXED_ASSET_TYPES, CURRENT_LIABILITY_TYPES, LONG_TERM_LIABILITY_TYPES } = await import('../shared/accountTypes');
-
-      // Group assets by type (Current Assets: Cash, Bank, AR, Other Current Assets)
-      const currentAssets = await Promise.all(
+      const assets = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "asset" && CURRENT_ASSET_TYPES.includes(acc.accountType))
+          .filter(acc => acc.category === "asset")
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -289,40 +223,9 @@ export const reportsRouter = router({
           }))
       );
 
-      const fixedAssets = await Promise.all(
+      const liabilities = await Promise.all(
         accountsList
-          .filter(acc => acc.category === "asset" && FIXED_ASSET_TYPES.includes(acc.accountType))
-          .map(async (acc) => ({
-            accountId: acc.id,
-            accountName: acc.name,
-            amount: await getAccountBalance(acc.id, 'asset'),
-          }))
-      );
-
-      const otherAssets = await Promise.all(
-        accountsList
-          .filter(acc => acc.category === "asset" && ![...CURRENT_ASSET_TYPES, ...FIXED_ASSET_TYPES].includes(acc.accountType))
-          .map(async (acc) => ({
-            accountId: acc.id,
-            accountName: acc.name,
-            amount: await getAccountBalance(acc.id, 'asset'),
-          }))
-      );
-
-      // Group liabilities by type (Current Liabilities: AP, Credit Card, Other Current Liabilities)
-      const currentLiabilities = await Promise.all(
-        accountsList
-          .filter(acc => acc.category === "liability" && CURRENT_LIABILITY_TYPES.includes(acc.accountType))
-          .map(async (acc) => ({
-            accountId: acc.id,
-            accountName: acc.name,
-            amount: await getAccountBalance(acc.id, 'liability'),
-          }))
-      );
-
-      const longTermLiabilities = await Promise.all(
-        accountsList
-          .filter(acc => acc.category === "liability" && LONG_TERM_LIABILITY_TYPES.includes(acc.accountType))
+          .filter(acc => acc.category === "liability")
           .map(async (acc) => ({
             accountId: acc.id,
             accountName: acc.name,
@@ -340,30 +243,15 @@ export const reportsRouter = router({
           }))
       );
 
-      const totalCurrentAssets = currentAssets.reduce((sum, item) => sum + item.amount, 0);
-      const totalFixedAssets = fixedAssets.reduce((sum, item) => sum + item.amount, 0);
-      const totalOtherAssets = otherAssets.reduce((sum, item) => sum + item.amount, 0);
-      const totalAssets = totalCurrentAssets + totalFixedAssets + totalOtherAssets;
-
-      const totalCurrentLiabilities = currentLiabilities.reduce((sum, item) => sum + item.amount, 0);
-      const totalLongTermLiabilities = longTermLiabilities.reduce((sum, item) => sum + item.amount, 0);
-      const totalLiabilities = totalCurrentLiabilities + totalLongTermLiabilities;
-
+      const totalAssets = assets.reduce((sum, item) => sum + item.amount, 0);
+      const totalLiabilities = liabilities.reduce((sum, item) => sum + item.amount, 0);
       const totalEquity = equity.reduce((sum, item) => sum + item.amount, 0);
 
       return {
-        currentAssets: currentAssets.filter(a => a.amount > 0),
-        fixedAssets: fixedAssets.filter(a => a.amount > 0),
-        otherAssets: otherAssets.filter(a => a.amount > 0),
-        currentLiabilities: currentLiabilities.filter(l => l.amount > 0),
-        longTermLiabilities: longTermLiabilities.filter(l => l.amount > 0),
+        assets: assets.filter(a => a.amount > 0),
+        liabilities: liabilities.filter(l => l.amount > 0),
         equity: equity.filter(e => e.amount > 0),
-        totalCurrentAssets,
-        totalFixedAssets,
-        totalOtherAssets,
         totalAssets,
-        totalCurrentLiabilities,
-        totalLongTermLiabilities,
         totalLiabilities,
         totalEquity,
         totalLiabilitiesAndEquity: totalLiabilities + totalEquity,

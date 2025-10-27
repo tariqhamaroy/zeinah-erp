@@ -64,8 +64,20 @@ export default function CompanyRegistration() {
     confirmPassword: "",
   });
 
-   const registerMutation = trpc.company.register.useMutation();
-  
+  const registerMutation = trpc.company.register.useMutation({
+    onSuccess: () => {
+      toast.success("Registration Successful!", {
+        description: "Your company has been registered. Please wait for admin approval.",
+      });
+      setTimeout(() => setLocation("/"), 2000);
+    },
+    onError: (error) => {
+      toast.error("Registration Failed", {
+        description: error.message,
+      });
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.legalStructure) {
@@ -84,19 +96,7 @@ export default function CompanyRegistration() {
       toast.error("Passwords do not match");
       return;
     }
-    registerMutation.mutate(formData, {
-      onSuccess: () => {
-        toast.success("Registration Successful!", {
-          description: "Your company has been registered. Please wait for admin approval.",
-        });
-        setTimeout(() => setLocation("/"), 2000);
-      },
-      onError: (error) => {
-        toast.error("Registration Failed", {
-          description: error.message,
-        });
-      },
-    });
+    registerMutation.mutate(formData);
   };
 
   const handleChange = (field: string, value: string) => {

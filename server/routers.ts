@@ -14,7 +14,6 @@ import { inventoryRouter } from "./inventoryRouter";
 import { payrollRouter } from "./payrollRouter";
 import { advancedRouter } from "./advancedRouter";
 import { authRouter } from "./authRouter";
-
 import { sdk } from "./_core/sdk";
 
 // Admin-only procedure
@@ -729,9 +728,6 @@ export const appRouter = router({
   inventory: inventoryRouter,
   payroll: payrollRouter,
   advanced: advancedRouter,
-
-  // AI Document Processing
-
 
 });
 
