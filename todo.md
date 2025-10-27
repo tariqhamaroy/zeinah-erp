@@ -317,6 +317,7 @@
 - [x] REAL ROOT CAUSE: DATABASE_URL not set - database not connected!
 - [x] Ran `pnpm db:push` to apply migrations and connect database
 - [x] Fixed cookie handling to use res.cookie() properly
-- [x] Server restarted with database connection
-- [ ] User needs to test: login and check if reports load with opening balance data
+- [x] Changed cookie sameSite from 'none' to 'lax' (same-origin requests)
+- [x] Server restarted with fixed cookie settings
+- [ ] User needs to test: Clear browser cache, login, check reports
 
