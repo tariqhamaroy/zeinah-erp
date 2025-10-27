@@ -29,6 +29,9 @@ import CashPayments from "./pages/CashPayments";
 import Procurement from "./pages/Procurement";
 import Inventory from "./pages/Inventory";
 import Payroll from "./pages/Payroll";
+import AccountsReceivable from "./pages/AccountsReceivable";
+import BankReconciliation from "./pages/BankReconciliation";
+import VendorReconciliation from "./pages/VendorReconciliation";
 import DashboardLayout from "./components/DashboardLayout";
 
 function Router() {
@@ -106,6 +109,15 @@ function Router() {
       </Route>
       <Route path="/payroll">
         <DashboardLayout><Payroll /></DashboardLayout>
+      </Route>
+      <Route path="/accounts-receivable">
+        <DashboardLayout><AccountsReceivable /></DashboardLayout>
+      </Route>
+      <Route path="/bank-reconciliation">
+        <DashboardLayout><BankReconciliation /></DashboardLayout>
+      </Route>
+      <Route path="/vendor-reconciliation">
+        <DashboardLayout><VendorReconciliation /></DashboardLayout>
       </Route>
       
       {/* Admin routes */}
