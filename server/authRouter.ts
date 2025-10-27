@@ -90,9 +90,13 @@ export const authRouter = router({
         expiresInMs: ONE_YEAR_MS,
       });
 
-      // Set session cookie
+      // Set session cookie using Express cookie method
       const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
+      (ctx.res as any).cookie(COOKIE_NAME, sessionToken, {
+        ...cookieOptions,
+        maxAge: ONE_YEAR_MS,
+      });
+      console.log('[auth.login] Cookie set:', { cookieName: COOKIE_NAME, hasToken: !!sessionToken });
 
       // Return user data (password excluded)
       const { password, ...userData } = user;
