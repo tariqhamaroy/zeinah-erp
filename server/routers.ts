@@ -256,6 +256,18 @@ export const appRouter = router({
         );
         return { success: true };
       }),
+
+    // Admin: Clear chart of accounts for a company
+    clearChartOfAccounts: adminProcedure
+      .input(
+        z.object({
+          companyId: z.number(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        await db.clearChartOfAccounts(input.companyId);
+        return { success: true };
+      }),
   }),
 
   // Chart of Accounts Management

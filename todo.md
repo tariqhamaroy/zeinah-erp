@@ -502,3 +502,11 @@
 - [x] Updated frontend to display each expense category with subtotals
 - [x] Expense sections only show if they have data (conditional rendering)
 
+
+## Add Clear Chart of Accounts Feature in Admin Portal - ✅ COMPLETE!
+- [x] Add "Clear Chart of Accounts" button in company actions menu (AdminDashboard)
+- [x] Create confirmation dialog before clearing
+- [x] Add backend API endpoint to delete all chart of accounts for a company
+- [x] Add database function to clear chart of accounts by companyId
+- [x] Show success/error toast notification
+- [x] Refresh company list after clearing
