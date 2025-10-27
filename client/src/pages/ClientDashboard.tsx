@@ -17,6 +17,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function ClientDashboard() {
   const { user, isAuthenticated, loading } = useAuth();
+  
+  console.log('[ClientDashboard] Render:', { user, isAuthenticated, loading });
   const [, setLocation] = useLocation();
 
   const { data: company, isLoading: companyLoading } = trpc.company.getMy.useQuery(undefined, {
@@ -33,11 +35,13 @@ export default function ClientDashboard() {
   );
 
   if (!loading && !isAuthenticated) {
+    console.log('[ClientDashboard] Not authenticated, redirecting to login');
     window.location.href = "/login";
     return null;
   }
 
   if (!loading && isAuthenticated && !user?.companyId) {
+    console.log('[ClientDashboard] No company linked for user:', user);
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <Card className="w-full max-w-md">
@@ -58,6 +62,7 @@ export default function ClientDashboard() {
   }
 
   if (loading || companyLoading) {
+    console.log('[ClientDashboard] Loading...', { loading, companyLoading });
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
