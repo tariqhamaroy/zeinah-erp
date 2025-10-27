@@ -273,13 +273,6 @@ export async function getAccountsByCategory(
     .orderBy(asc(chartOfAccounts.code));
 }
 
-export async function clearChartOfAccounts(companyId: number) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-
-  await db.delete(chartOfAccounts).where(eq(chartOfAccounts.companyId, companyId));
-}
-
 // ==================== JOURNAL ENTRIES ====================
 
 export async function createJournalEntry(entry: InsertJournalEntry) {

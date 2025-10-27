@@ -1,17 +1,9 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { APP_LOGO, APP_TITLE } from "@/const";
+import { APP_LOGO, APP_TITLE, getLoginUrl } from "@/const";
 import { useLocation } from "wouter";
-import { 
-  Sparkles, 
-  FileCheck, 
-  BarChart3, 
-  TrendingUp, 
-  Shield, 
-  Clock, 
-  CheckCircle 
-} from "lucide-react";
+import { Building2, FileText, TrendingUp, Calculator, Shield, Clock, CheckCircle } from "lucide-react";
 
 export default function Home() {
   const { user, isAuthenticated } = useAuth();
@@ -19,56 +11,53 @@ export default function Home() {
 
   const features = [
     {
-      icon: Sparkles,
-      title: "AI-Powered Automation",
-      description: "Upload invoices and receipts. Our AI automatically generates balanced journal entries with zero errors.",
-      gradient: "from-purple-500 to-pink-500",
+      icon: Building2,
+      title: "AI Document Processing",
+      description: "Upload invoices, receipts, and cheques. Our AI automatically generates balanced journal entries with zero errors.",
     },
     {
-      icon: FileCheck,
-      title: "UAE Tax Compliance",
-      description: "VAT and Corporate Tax reporting built specifically for UAE Federal Tax Authority compliance.",
-      gradient: "from-blue-500 to-cyan-500",
+      icon: FileText,
+      title: "IFRS Compliant",
+      description: "All financial statements follow International Financial Reporting Standards, ensuring global compliance.",
     },
     {
-      icon: BarChart3,
-      title: "Real-Time Reporting",
-      description: "IFRS-compliant financial statements generated instantly with opening balances and transactions.",
-      gradient: "from-green-500 to-teal-500",
+      icon: Calculator,
+      title: "UAE Tax Ready",
+      description: "VAT and Corporate Tax reporting built specifically for UAE Federal Tax Authority requirements.",
     },
     {
       icon: TrendingUp,
       title: "Financial Analytics",
       description: "Track ROI, ROE, ROA, and other key metrics with real-time dashboards and trend analysis.",
-      gradient: "from-orange-500 to-red-500",
     },
     {
       icon: Shield,
       title: "Bank-Level Security",
       description: "Your financial data is encrypted and stored securely on AWS with automatic backups.",
-      gradient: "from-indigo-500 to-purple-500",
     },
     {
       icon: Clock,
       title: "24/7 Support",
       description: "Our team of accounting experts is always available to help you succeed.",
-      gradient: "from-teal-500 to-cyan-500",
     },
   ];
 
   const plans = [
     {
       name: "Basic",
+      price: "Contact Us",
       features: [
         "Accounting & Bookkeeping",
-        "Journal Entries",
+        "Journal Entries Management",
         "Trial Balance",
         "Income Statement",
         "Balance Sheet",
+        "IFRS Compliant Reports",
       ],
     },
     {
       name: "Primary",
+      price: "Contact Us",
       popular: true,
       features: [
         "All Basic Features",
@@ -76,13 +65,16 @@ export default function Home() {
         "Cash Flow Statement",
         "VAT Report (UAE FTA)",
         "Corporate Tax Report",
+        "Tax Compliance Tools",
       ],
     },
     {
       name: "Premium",
+      price: "Contact Us",
       features: [
         "All Primary Features",
         "Financial Ratio Analysis",
+        "ROI, ROE, ROA Metrics",
         "Payroll Services",
         "Employee Management",
         "Advanced Analytics",
@@ -90,12 +82,14 @@ export default function Home() {
     },
     {
       name: "Enterprise",
+      price: "Contact Us",
       features: [
         "All Premium Features",
         "Procurement Management",
         "Bank Reconciliation",
         "Vendor Reconciliation",
         "Accounts Receivable",
+        "Dedicated Support",
       ],
     },
   ];
@@ -103,7 +97,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-slate-50">
       {/* Header */}
-      <header className="bg-white border-b sticky top-0 z-50 shadow-sm">
+      <header className="bg-white border-b sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
             <img src={APP_LOGO} alt="AFAQ Al Ain Logo" className="h-12 w-auto" />
@@ -113,21 +107,20 @@ export default function Home() {
             <Button variant="outline" onClick={() => setLocation("/login")}>
               Login
             </Button>
-            <Button onClick={() => setLocation("/register")} className="bg-teal-600 hover:bg-teal-700">
-              Get Started
-            </Button>
+            <Button onClick={() => setLocation("/register")}>Get Started</Button>
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-r from-teal-600 to-cyan-600 text-white">
+      <section className="py-20 bg-gradient-to-r from-teal-600 to-teal-700 text-white">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl font-bold mb-6">AFAQ Al Ain AI Accounting System</h1>
+          <h1 className="text-5xl font-bold mb-6">Zeinah ERP - AI-Powered Accounting for UAE Businesses</h1>
           <p className="text-xl mb-8 text-teal-50 max-w-3xl mx-auto">
-            Complete Enterprise Resource Planning solution powered by AI. Streamline your financial operations with intelligent automation, IFRS compliance, and UAE tax reporting.
+            Complete Enterprise Resource Planning solution by AFAQ Al Ain. Streamline your financial operations with intelligent automation, IFRS compliance, and UAE tax reporting. 
+            Built for modern businesses that demand accuracy and efficiency.
           </p>
-          <Button size="lg" variant="secondary" onClick={() => setLocation("/register")} className="bg-white text-teal-600 hover:bg-slate-100">
+          <Button size="lg" variant="secondary" onClick={() => setLocation("/register")}>
             Start Your Free Trial
           </Button>
         </div>
@@ -136,23 +129,14 @@ export default function Home() {
       {/* Features Section */}
       <section className="py-16">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12 text-slate-900">
-            Why Choose AFAQ Al Ain AI Accounting System?
-          </h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <h2 className="text-3xl font-bold text-center mb-12 text-slate-900">Why Choose Zeinah ERP by AFAQ Al Ain?</h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {features.map((feature) => (
-              <Card 
-                key={feature.title} 
-                className="border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-              >
+              <Card key={feature.title} className="border-2 hover:border-teal-600 transition-colors">
                 <CardHeader>
-                  <div className={`h-14 w-14 rounded-lg bg-gradient-to-br ${feature.gradient} flex items-center justify-center mb-4`}>
-                    <feature.icon className="h-8 w-8 text-white" />
-                  </div>
-                  <CardTitle className="text-xl mb-2">{feature.title}</CardTitle>
-                  <CardDescription className="text-base text-slate-600">
-                    {feature.description}
-                  </CardDescription>
+                  <feature.icon className="h-12 w-12 text-teal-600 mb-3" />
+                  <CardTitle className="text-xl">{feature.title}</CardTitle>
+                  <CardDescription className="text-base">{feature.description}</CardDescription>
                 </CardHeader>
               </Card>
             ))}
@@ -161,30 +145,28 @@ export default function Home() {
       </section>
 
       {/* Subscription Plans */}
-      <section className="py-16 bg-slate-50">
+      <section className="py-16 bg-slate-100">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-4 text-slate-900">Subscription Plans</h2>
           <p className="text-center text-slate-600 mb-12">Choose the plan that fits your business needs</p>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {plans.map((plan) => (
-              <Card 
-                key={plan.name} 
-                className={`relative border-2 hover:shadow-xl transition-all duration-300 ${
-                  plan.popular ? "border-teal-500 shadow-lg scale-105" : "border-slate-200"
-                }`}
-              >
+              <Card key={plan.name} className={`relative ${plan.popular ? "border-2 border-teal-600 shadow-xl" : ""}`}>
                 {plan.popular && (
-                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-teal-500 text-white px-4 py-1 rounded-full text-sm font-semibold shadow-md">
+                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                    <span className="bg-teal-600 text-white px-4 py-1 rounded-full text-sm font-semibold">
                       Most Popular
                     </span>
                   </div>
                 )}
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-2xl font-bold text-slate-900">{plan.name}</CardTitle>
+                <CardHeader>
+                  <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                  <div className="mt-4">
+                    <span className="text-3xl font-bold text-teal-600">{plan.price}</span>
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  <ul className="space-y-3 mb-6 min-h-[200px]">
+                  <ul className="space-y-3 mb-6">
                     {plan.features.map((feature) => (
                       <li key={feature} className="flex items-start gap-2">
                         <CheckCircle className="h-5 w-5 text-teal-600 flex-shrink-0 mt-0.5" />
@@ -193,14 +175,11 @@ export default function Home() {
                     ))}
                   </ul>
                   <Button 
-                    className={`w-full ${
-                      plan.popular 
-                        ? "bg-teal-600 hover:bg-teal-700 text-white" 
-                        : "bg-white border-2 border-teal-600 text-teal-600 hover:bg-teal-50"
-                    }`}
-                    onClick={() => window.location.href = "mailto:info@afaqalain.ae?subject=Subscription Inquiry - " + plan.name}
+                    className="w-full" 
+                    variant={plan.popular ? "default" : "outline"}
+                    onClick={() => setLocation("/register")}
                   >
-                    Contact Us
+                    Get Started
                   </Button>
                 </CardContent>
               </Card>
@@ -210,18 +189,13 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-teal-600 to-cyan-600 text-white">
+      <section className="py-20 bg-gradient-to-r from-teal-600 to-teal-700 text-white">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-4xl font-bold mb-4">Ready to Transform Your Business?</h2>
+          <h2 className="text-4xl font-bold mb-4">Ready to Transform Your Business with Zeinah ERP?</h2>
           <p className="text-xl mb-8 text-teal-50 max-w-2xl mx-auto">
-            Join thousands of UAE businesses that trust AFAQ Al Ain for their complete financial management.
+            Join thousands of UAE businesses that trust AFAQ Al Ain and Zeinah ERP for their complete financial management.
           </p>
-          <Button 
-            size="lg" 
-            variant="secondary" 
-            onClick={() => setLocation("/register")}
-            className="bg-white text-teal-600 hover:bg-slate-100"
-          >
+          <Button size="lg" variant="secondary" onClick={() => setLocation("/register")}>
             Start Free Trial Today
           </Button>
         </div>
@@ -232,15 +206,12 @@ export default function Home() {
         <div className="container mx-auto px-4 text-center">
           <div className="flex items-center justify-center gap-3 mb-3">
             <img src={APP_LOGO} alt="AFAQ Al Ain Logo" className="h-10 w-auto" />
-            <span className="text-lg font-semibold text-slate-300">AFAQ Al Ain AI Accounting System</span>
+            <span className="text-lg font-semibold text-slate-300">Zeinah ERP</span>
           </div>
           <p className="text-slate-400">© 2025 AFAQ Al Ain Tax Consultant & Bookkeeping. All rights reserved.</p>
-          <p className="text-sm text-slate-500 mt-2">
-            Contact: info@afaqalain.ae | Powered by AFAQ Al Ain
-          </p>
+          <p className="text-sm text-slate-500 mt-2">Powered by AFAQ Al Ain - Your trusted partner in financial management</p>
         </div>
       </footer>
     </div>
   );
 }
-
