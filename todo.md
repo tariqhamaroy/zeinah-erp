@@ -321,3 +321,21 @@
 - [x] Server restarted with fixed cookie settings
 - [ ] User needs to test: Clear browser cache, login, check reports
 
+
+
+
+## NEW FEATURE - AI Document Processing & Automatic Journal Entry Generation - ✅ IMPLEMENTED!
+- [x] Create AI document processing service using OpenAI Vision API
+- [x] Implement document upload UI with file selection
+- [x] Extract invoice/receipt data using AI (vendor, amount, date, line items, VAT)
+- [x] Automatically determine account mappings based on document type
+- [x] Generate journal entry draft from extracted data
+- [x] Show confidence score for AI suggestions
+- [x] Allow user to review and approve before posting
+- [x] Support multiple document types (purchase invoices, sales invoices, receipts, bank statements)
+- [x] Add document-to-JV linking
+- [x] Create review page showing extracted data and generated JV
+- [x] Added to navigation menu (Primary tier and above)
+- [ ] Add manual correction interface for AI suggestions (future enhancement)
+- [ ] Implement learning from user corrections (future enhancement)
+

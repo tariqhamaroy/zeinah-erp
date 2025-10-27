@@ -189,7 +189,15 @@ export const features: Feature[] = [
     path: "/documents",
     icon: Upload,
     minTier: "basic",
-    description: "AI-powered document processing"
+    description: "Upload and manage documents"
+  },
+  {
+    id: "ai-document-upload",
+    label: "AI Document Processing",
+    path: "/ai-document-upload",
+    icon: Upload,
+    minTier: "primary",
+    description: "AI-powered automatic journal entry generation"
   },
 ];
 
