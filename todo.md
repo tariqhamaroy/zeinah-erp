@@ -401,3 +401,25 @@
 - [ ] User to test: Open site and check if dashboard loads directly
 - [ ] Test all accounting features (reports, journal entries, etc.)
 
+
+
+
+## BUG - Report pages showing blank (Chart of Accounts works fine)
+- [ ] User can access dashboard and Chart of Accounts
+- [ ] All report pages (Trial Balance, Income Statement, Balance Sheet, etc.) are blank
+- [ ] Check if reports are showing error or just no data
+- [ ] Verify report TRPC queries are working
+- [ ] Check if opening balances exist in database
+- [ ] Fix report rendering issue
+
+
+
+
+## ADD POST BUTTON TO JOURNAL ENTRIES - ✅ COMPLETE!
+- [x] Added POST button to Journal Entries list page
+- [x] Allow user to post draft journal entries
+- [x] Update journal entry status from 'draft' to 'posted'
+- [x] Show posted status in the list
+- [x] POST button only shows for draft entries
+- [ ] User to test: Create a JV, then post it from the list
+

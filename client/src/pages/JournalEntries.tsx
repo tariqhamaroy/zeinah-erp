@@ -4,13 +4,25 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { Plus, ArrowLeft, Eye } from "lucide-react";
+import { Plus, ArrowLeft, Eye, CheckCircle } from "lucide-react";
+import { toast } from "sonner";
 
 export default function JournalEntries() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
 
-  const { data: entries, isLoading } = trpc.journalEntry.list.useQuery({ limit: 100 });
+  const { data: entries, isLoading, refetch } = trpc.journalEntry.list.useQuery({ limit: 100 });
+  const postEntryMutation = trpc.journalEntry.post.useMutation();
+
+  const handlePostEntry = async (entryId: number) => {
+    try {
+      await postEntryMutation.mutateAsync({ id: entryId });
+      toast.success("Journal entry posted successfully");
+      refetch();
+    } catch (error: any) {
+      toast.error(error.message || "Failed to post journal entry");
+    }
+  };
 
   const formatAmount = (amount: number) => {
     return (amount / 100).toFixed(2);
@@ -56,6 +68,7 @@ export default function JournalEntries() {
                     <TableHead className="text-right">Total Credit</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Source</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -73,6 +86,19 @@ export default function JournalEntries() {
                         </span>
                       </TableCell>
                       <TableCell><span className="capitalize">{entry.entrySource.replace("_", " ")}</span></TableCell>
+                      <TableCell>
+                        {entry.status === "draft" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handlePostEntry(entry.id)}
+                            disabled={postEntryMutation.isPending}
+                          >
+                            <CheckCircle className="h-4 w-4 mr-1" />
+                            Post
+                          </Button>
+                        )}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
