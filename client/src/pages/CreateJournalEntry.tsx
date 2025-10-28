@@ -32,15 +32,7 @@ export default function CreateJournalEntry() {
 
   const { data: accounts } = trpc.chartOfAccounts.list.useQuery();
 
-  const createMutation = trpc.journalEntry.create.useMutation({
-    onSuccess: (data) => {
-      toast.success(`Journal entry ${data.entryNumber} created successfully`);
-      setLocation("/journal-entries");
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
+  const createMutation = trpc.journalEntry.create.useMutation();
 
   const addLine = () => {
     setLines([...lines, { accountId: 0, description: "", debit: 0, credit: 0 }]);
@@ -75,12 +67,23 @@ export default function CreateJournalEntry() {
       return;
     }
 
-    createMutation.mutate({
-      entryDate: new Date(entryDate),
-      description,
-      reference: reference || undefined,
-      lines: validLines,
-    });
+    createMutation.mutate(
+      {
+        entryDate: new Date(entryDate),
+        description,
+        reference: reference || undefined,
+        lines: validLines,
+      },
+      {
+        onSuccess: (data) => {
+          toast.success(`Journal entry ${data.entryNumber} created successfully`);
+          setLocation("/journal-entries");
+        },
+        onError: (error) => {
+          toast.error(error.message);
+        },
+      }
+    );
   };
 
   const formatAmount = (amount: number) => {

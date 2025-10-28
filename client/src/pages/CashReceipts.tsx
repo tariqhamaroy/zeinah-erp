@@ -13,26 +13,7 @@ export default function CashReceipts() {
   const [showForm, setShowForm] = useState(false);
   const { data: receipts, refetch } = trpc.cashReceipt.list.useQuery();
   const { data: accounts } = trpc.chartOfAccounts.list.useQuery();
-  const createReceipt = trpc.cashReceipt.create.useMutation({
-    onSuccess: () => {
-      toast.success("Cash receipt created successfully!");
-      setShowForm(false);
-      refetch();
-      setFormData({
-        receiptDate: new Date().toISOString().split("T")[0],
-        receivedFrom: "",
-        amount: 0,
-        paymentMethod: "cash",
-        referenceNumber: "",
-        accountId: 0,
-        description: "",
-        notes: "",
-      });
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
+  const createReceipt = trpc.cashReceipt.create.useMutation();
 
   const [formData, setFormData] = useState({
     receiptDate: new Date().toISOString().split("T")[0],
@@ -51,7 +32,26 @@ export default function CashReceipts() {
       toast.error("Please select cash account");
       return;
     }
-    createReceipt.mutate(formData);
+    createReceipt.mutate(formData, {
+      onSuccess: () => {
+        toast.success("Cash receipt created successfully!");
+        setShowForm(false);
+        refetch();
+        setFormData({
+          receiptDate: new Date().toISOString().split("T")[0],
+          receivedFrom: "",
+          amount: 0,
+          paymentMethod: "cash",
+          referenceNumber: "",
+          accountId: 0,
+          description: "",
+          notes: "",
+        });
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
   };
 
   const cashAccounts = accounts?.filter((a: any) => a.category === "asset") || [];

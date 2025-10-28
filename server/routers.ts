@@ -14,6 +14,7 @@ import { inventoryRouter } from "./inventoryRouter";
 import { payrollRouter } from "./payrollRouter";
 import { advancedRouter } from "./advancedRouter";
 import { authRouter } from "./authRouter";
+
 import { sdk } from "./_core/sdk";
 
 // Admin-only procedure
@@ -253,6 +254,18 @@ export const appRouter = router({
           input.paymentStatus,
           input.outstandingBalance
         );
+        return { success: true };
+      }),
+
+    // Admin: Clear chart of accounts for a company
+    clearChartOfAccounts: adminProcedure
+      .input(
+        z.object({
+          companyId: z.number(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        await db.clearChartOfAccounts(input.companyId);
         return { success: true };
       }),
   }),
@@ -728,6 +741,9 @@ export const appRouter = router({
   inventory: inventoryRouter,
   payroll: payrollRouter,
   advanced: advancedRouter,
+
+  // AI Document Processing
+
 
 });
 

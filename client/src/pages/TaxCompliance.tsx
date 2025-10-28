@@ -24,22 +24,8 @@ export default function TaxCompliance() {
   });
   const { data: corporateTaxReturns } = trpc.vat.listCorporateTaxReturns.useQuery();
 
-  const generateVatReturn = trpc.vat.generateVatReturn.useMutation({
-    onSuccess: () => {
-      toast.success("VAT Return generated successfully");
-      refetchVatReturns();
-    },
-    onError: (error) => {
-      toast.error(`Error: ${error.message}`);
-    },
-  });
-
-  const submitVatReturn = trpc.vat.submitVatReturn.useMutation({
-    onSuccess: () => {
-      toast.success("VAT Return submitted successfully");
-      refetchVatReturns();
-    },
-  });
+  const generateVatReturn = trpc.vat.generateVatReturn.useMutation();
+  const submitVatReturn = trpc.vat.submitVatReturn.useMutation();
 
   const handleGenerateVatReturn = () => {
     if (!periodStart || !periodEnd) {
@@ -47,11 +33,22 @@ export default function TaxCompliance() {
       return;
     }
 
-    generateVatReturn.mutate({
-      periodStart,
-      periodEnd,
-      returnPeriod,
-    });
+    generateVatReturn.mutate(
+      {
+        periodStart,
+        periodEnd,
+        returnPeriod,
+      },
+      {
+        onSuccess: () => {
+          toast.success("VAT Return generated successfully");
+          refetchVatReturns();
+        },
+        onError: (error) => {
+          toast.error(`Error: ${error.message}`);
+        },
+      }
+    );
   };
 
   const formatCurrency = (amount: number) => {
@@ -178,7 +175,15 @@ export default function TaxCompliance() {
                         {ret.status === "draft" && (
                           <Button
                             size="sm"
-                            onClick={() => submitVatReturn.mutate({ returnId: ret.id })}
+                            onClick={() => submitVatReturn.mutate(
+                              { returnId: ret.id },
+                              {
+                                onSuccess: () => {
+                                  toast.success("VAT Return submitted successfully");
+                                  refetchVatReturns();
+                                },
+                              }
+                            )}
                             className="bg-teal-600 hover:bg-teal-700"
                           >
                             <Send className="h-3 w-3 mr-1" />

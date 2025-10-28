@@ -1,0 +1,31 @@
+{
+  "query": "SELECT code, name, accountType, openingDebit, openingCredit FROM chartOfAccounts WHERE companyId = 60001 AND name IN ('Adcb', 'Petty Cash', 'Payment Link');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute SELECT code, name, accountType, openingDebit, openingCredit FROM chartOfAccounts WHERE companyId = 60001 AND name IN ('Adcb', 'Petty Cash', 'Payment Link');",
+  "rows": [
+    {
+      "code": "11011",
+      "name": "Adcb",
+      "accountType": "Banks and Cash",
+      "openingDebit": "933372",
+      "openingCredit": "0"
+    },
+    {
+      "code": "11012",
+      "name": "Payment Link",
+      "accountType": "Banks and Cash",
+      "openingDebit": "1",
+      "openingCredit": "0"
+    },
+    {
+      "code": "11013",
+      "name": "Petty Cash",
+      "accountType": "Banks and Cash",
+      "openingDebit": "184669",
+      "openingCredit": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "code\tname\taccountType\topeningDebit\topeningCredit\n11011\tAdcb\tBanks and Cash\t933372\t0\n11012\tPayment Link\tBanks and Cash\t1\t0\n11013\tPetty Cash\tBanks and Cash\t184669\t0\n",
+  "stderr": "",
+  "execution_time_ms": 50
+}

@@ -257,10 +257,22 @@ class SDKServer {
   }
 
   async authenticateRequest(req: Request): Promise<User> {
-    // Regular authentication flow
-    const cookies = this.parseCookies(req.headers.cookie);
-    const sessionCookie = cookies.get(COOKIE_NAME);
-    const session = await this.verifySession(sessionCookie);
+    // Check Authorization header first (JWT token), then fall back to cookie
+    let sessionToken: string | undefined;
+    
+    const authHeader = req.headers.authorization;
+    if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+      sessionToken = authHeader.substring(7); // Remove 'Bearer ' prefix
+      console.log('[Auth] Using JWT from Authorization header');
+    } else {
+      const cookies = this.parseCookies(req.headers.cookie);
+      sessionToken = cookies.get(COOKIE_NAME);
+      if (sessionToken) {
+        console.log('[Auth] Using session from cookie');
+      }
+    }
+    
+    const session = await this.verifySession(sessionToken);
 
     if (!session) {
       throw ForbiddenError("Invalid session cookie");

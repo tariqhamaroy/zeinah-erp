@@ -32,13 +32,19 @@ import Payroll from "./pages/Payroll";
 import AccountsReceivable from "./pages/AccountsReceivable";
 import BankReconciliation from "./pages/BankReconciliation";
 import VendorReconciliation from "./pages/VendorReconciliation";
+
 import DashboardLayout from "./components/DashboardLayout";
 
 function Router() {
   return (
     <Switch>
       {/* Public routes */}
-      <Route path="/" component={Home} />
+      <Route path="/">
+        {() => {
+          window.location.href = '/dashboard';
+          return null;
+        }}
+      </Route>
       <Route path="/login" component={Login} />
       <Route path="/register" component={CompanyRegistration} />
       
@@ -60,6 +66,7 @@ function Router() {
       <Route path="/documents">
         <DashboardLayout><Documents /></DashboardLayout>
       </Route>
+
       <Route path="/reports" nest>
         <Route path="/">
           <DashboardLayout><Reports /></DashboardLayout>

@@ -13,22 +13,7 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const loginMutation = trpc.auth.login.useMutation({
-    onSuccess: (data) => {
-      toast.success("Login successful!");
-      // Store user data in localStorage
-      localStorage.setItem("user", JSON.stringify(data.user));
-      // Redirect based on role
-      if (data.user.role === "admin") {
-        setLocation("/admin");
-      } else {
-        setLocation("/dashboard");
-      }
-    },
-    onError: (error) => {
-      toast.error(error.message || "Login failed");
-    },
-  });
+  const loginMutation = trpc.auth.login.useMutation();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,7 +21,26 @@ export default function Login() {
       toast.error("Please enter email and password");
       return;
     }
-    loginMutation.mutate({ email, password });
+    loginMutation.mutate(
+      { email, password },
+      {
+        onSuccess: (data) => {
+          toast.success("Login successful!");
+          // Store JWT token and user data in localStorage
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("user", JSON.stringify(data.user));
+          // Redirect based on role
+          if (data.user.role === "admin") {
+            setLocation("/admin");
+          } else {
+            setLocation("/dashboard");
+          }
+        },
+        onError: (error) => {
+          toast.error(error.message || "Login failed");
+        },
+      }
+    );
   };
 
   return (

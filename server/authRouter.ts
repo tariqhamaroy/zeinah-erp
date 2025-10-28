@@ -45,6 +45,16 @@ export const authRouter = router({
       return { success: true, userId };
     }),
 
+  // Test endpoint to check if user is authenticated
+  test: publicProcedure.query(async ({ ctx }) => {
+    return {
+      isAuthenticated: !!ctx.user,
+      user: ctx.user ? { id: ctx.user.id, email: ctx.user.email, role: ctx.user.role } : null,
+      hasCookie: !!ctx.req.cookies,
+      cookies: ctx.req.cookies,
+    };
+  }),
+
   // Login
   login: publicProcedure
     .input(
@@ -90,15 +100,14 @@ export const authRouter = router({
         expiresInMs: ONE_YEAR_MS,
       });
 
-      // Set session cookie
-      const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
+      // Return JWT token instead of setting cookie
+      console.log('[auth.login] Returning JWT token to client');
 
-      // Return user data (password excluded)
+      // Return user data and JWT token (password excluded)
       const { password, ...userData } = user;
       return {
-        success: true,
         user: userData,
+        token: sessionToken, // Return JWT token to client
       };
     }),
 

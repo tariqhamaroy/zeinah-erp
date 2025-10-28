@@ -1,0 +1,13 @@
+{
+  "query": "SELECT MAX(id) as company_id FROM companies;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute SELECT MAX(id) as company_id FROM companies;",
+  "rows": [
+    {
+      "company_id": "60001"
+    }
+  ],
+  "messages": [],
+  "stdout": "company_id\n60001\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}

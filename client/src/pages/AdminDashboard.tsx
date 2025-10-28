@@ -51,101 +51,14 @@ export default function AdminDashboard() {
     enabled: isAuthenticated && user?.role === "admin",
   });
 
-  const approveMutation = trpc.company.approveSubscription.useMutation({
-    onSuccess: () => {
-      toast.success("Subscription approved successfully");
-      refetchCompanies();
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
-  const changeTierMutation = trpc.company.changeTier.useMutation({
-    onSuccess: () => {
-      toast.success("Subscription tier updated successfully");
-      refetchCompanies();
-      setShowTierDialog(false);
-      setSelectedCompany(null);
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
-  const updatePaymentMutation = trpc.company.updatePayment.useMutation({
-    onSuccess: () => {
-      toast.success("Payment updated successfully");
-      refetchCompanies();
-      setShowPaymentDialog(false);
-      setSelectedCompany(null);
-      setPaymentAmount("");
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
-  const resetPasswordMutation = trpc.user.resetPassword.useMutation({
-    onSuccess: () => {
-      toast.success("Password reset successfully");
-      refetchUsers();
-      setShowPasswordDialog(false);
-      setSelectedUser(null);
-      setNewPassword("");
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
-  const changeRoleMutation = trpc.user.changeRole.useMutation({
-    onSuccess: () => {
-      toast.success("User role updated successfully");
-      refetchUsers();
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
-  const toggleStatusMutation = trpc.user.toggleStatus.useMutation({
-    onSuccess: () => {
-      toast.success("User status updated successfully");
-      refetchUsers();
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
-  const createUserMutation = trpc.user.create.useMutation({
-    onSuccess: () => {
-      toast.success("User created successfully");
-      refetchUsers();
-      refetchCompanies();
-      setShowCreateUserDialog(false);
-      setSelectedCompany(null);
-      setNewUserName("");
-      setNewUserEmail("");
-      setNewPassword("");
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
-  const clearCoAMutation = trpc.company.clearChartOfAccounts.useMutation({
-    onSuccess: () => {
-      toast.success("Chart of Accounts cleared successfully");
-      refetchCompanies();
-      setShowClearCoADialog(false);
-      setSelectedCompany(null);
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
+  const approveMutation = trpc.company.approveSubscription.useMutation();
+  const changeTierMutation = trpc.company.changeTier.useMutation();
+  const updatePaymentMutation = trpc.company.updatePayment.useMutation();
+  const resetPasswordMutation = trpc.user.resetPassword.useMutation();
+  const changeRoleMutation = trpc.user.changeRole.useMutation();
+  const toggleStatusMutation = trpc.user.toggleStatus.useMutation();
+  const createUserMutation = trpc.user.create.useMutation();
+  const clearCoAMutation = trpc.company.clearChartOfAccounts.useMutation();
 
   if (!loading && (!isAuthenticated || user?.role !== "admin")) {
     window.location.href = "/login";
@@ -190,8 +103,12 @@ export default function AdminDashboard() {
               <Button
                 variant="outline"
                 onClick={async () => {
+                  // Clear JWT token from localStorage
+                  localStorage.removeItem('authToken');
+                  // Call logout API
                   await fetch('/api/trpc/auth.logout', { method: 'POST', credentials: 'include' });
-                  setLocation('/');
+                  // Redirect to homepage
+                  window.location.href = '/';
                 }}
                 className="border-white/20 text-white hover:bg-white/10"
               >
@@ -499,7 +416,7 @@ export default function AdminDashboard() {
                                     setSelectedCompany(company);
                                     setShowClearCoADialog(true);
                                   }}
-                                  className="text-red-400 hover:bg-red-500/20"
+                                  className="text-red-400 hover:bg-white/10"
                                 >
                                   Clear Chart of Accounts
                                 </DropdownMenuItem>
@@ -567,13 +484,35 @@ export default function AdminDashboard() {
                                   Reset Password
                                 </DropdownMenuItem>
                                 <DropdownMenuItem 
-                                  onClick={() => changeRoleMutation.mutate({ userId: u.id, role: u.role === "admin" ? "user" : "admin" })}
+                                  onClick={() => changeRoleMutation.mutate(
+                                    { userId: u.id, role: u.role === "admin" ? "user" : "admin" },
+                                    {
+                                      onSuccess: () => {
+                                        toast.success("User role updated successfully");
+                                        refetchUsers();
+                                      },
+                                      onError: (error) => {
+                                        toast.error(error.message);
+                                      },
+                                    }
+                                  )}
                                   className="text-white hover:bg-white/10"
                                 >
                                   Change Role
                                 </DropdownMenuItem>
                                 <DropdownMenuItem 
-                                  onClick={() => toggleStatusMutation.mutate({ userId: u.id, status: u.isActive ? "inactive" : "active" })}
+                                  onClick={() => toggleStatusMutation.mutate(
+                                    { userId: u.id, status: u.isActive ? "inactive" : "active" },
+                                    {
+                                      onSuccess: () => {
+                                        toast.success("User status updated successfully");
+                                        refetchUsers();
+                                      },
+                                      onError: (error) => {
+                                        toast.error(error.message);
+                                      },
+                                    }
+                                  )}
                                   className="text-white hover:bg-white/10"
                                 >
                                   {u.isActive ? "Deactivate" : "Activate"}
@@ -686,7 +625,18 @@ export default function AdminDashboard() {
                             </p>
                           </div>
                           <Button
-                            onClick={() => approveMutation.mutate({ companyId: company.id, tier: "basic" })}
+                            onClick={() => approveMutation.mutate(
+                              { companyId: company.id, tier: "basic" },
+                              {
+                                onSuccess: () => {
+                                  toast.success("Subscription approved successfully");
+                                  refetchCompanies();
+                                },
+                                onError: (error) => {
+                                  toast.error(error.message);
+                                },
+                              }
+                            )}
                             className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
                           >
                             <CheckCircle className="w-4 h-4 mr-2" />
@@ -759,7 +709,20 @@ export default function AdminDashboard() {
               Cancel
             </Button>
             <Button 
-              onClick={() => selectedCompany && changeTierMutation.mutate({ companyId: selectedCompany.id, tier: newTier })}
+              onClick={() => selectedCompany && changeTierMutation.mutate(
+                { companyId: selectedCompany.id, tier: newTier },
+                {
+                  onSuccess: () => {
+                    toast.success("Subscription tier updated successfully");
+                    refetchCompanies();
+                    setShowTierDialog(false);
+                    setSelectedCompany(null);
+                  },
+                  onError: (error) => {
+                    toast.error(error.message);
+                  },
+                }
+              )}
               className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600"
             >
               Update Tier
@@ -808,11 +771,25 @@ export default function AdminDashboard() {
               Cancel
             </Button>
             <Button 
-              onClick={() => selectedCompany && updatePaymentMutation.mutate({ 
-                companyId: selectedCompany.id, 
-                amountPaid: parseFloat(paymentAmount),
-                paymentStatus 
-              })}
+              onClick={() => selectedCompany && updatePaymentMutation.mutate(
+                { 
+                  companyId: selectedCompany.id, 
+                  amountPaid: parseFloat(paymentAmount),
+                  paymentStatus 
+                },
+                {
+                  onSuccess: () => {
+                    toast.success("Payment updated successfully");
+                    refetchCompanies();
+                    setShowPaymentDialog(false);
+                    setSelectedCompany(null);
+                    setPaymentAmount("");
+                  },
+                  onError: (error) => {
+                    toast.error(error.message);
+                  },
+                }
+              )}
               className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600"
             >
               Update Payment
@@ -857,10 +834,24 @@ export default function AdminDashboard() {
                   return;
                 }
                 if (selectedUser) {
-                  resetPasswordMutation.mutate({ 
-                    userId: selectedUser.id, 
-                    newPassword 
-                  });
+                  resetPasswordMutation.mutate(
+                    { 
+                      userId: selectedUser.id, 
+                      newPassword 
+                    },
+                    {
+                      onSuccess: () => {
+                        toast.success("Password reset successfully");
+                        refetchUsers();
+                        setShowPasswordDialog(false);
+                        setSelectedUser(null);
+                        setNewPassword("");
+                      },
+                      onError: (error) => {
+                        toast.error(error.message);
+                      },
+                    }
+                  );
                 }
               }}
               disabled={!newPassword || newPassword.length < 6}
@@ -934,13 +925,30 @@ export default function AdminDashboard() {
                   return;
                 }
                 if (selectedCompany) {
-                  createUserMutation.mutate({ 
-                    name: newUserName,
-                    email: newUserEmail,
-                    password: newPassword,
-                    companyId: selectedCompany.id,
-                    role: "user"
-                  });
+                  createUserMutation.mutate(
+                    { 
+                      name: newUserName,
+                      email: newUserEmail,
+                      password: newPassword,
+                      companyId: selectedCompany.id,
+                      role: "user"
+                    },
+                    {
+                      onSuccess: () => {
+                        toast.success("User created successfully");
+                        refetchUsers();
+                        refetchCompanies();
+                        setShowCreateUserDialog(false);
+                        setSelectedCompany(null);
+                        setNewUserName("");
+                        setNewUserEmail("");
+                        setNewPassword("");
+                      },
+                      onError: (error) => {
+                        toast.error(error.message);
+                      },
+                    }
+                  );
                 }
               }}
               disabled={!newUserName || !newUserEmail || !newPassword || newPassword.length < 6}
@@ -965,20 +973,38 @@ export default function AdminDashboard() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
-              <p className="text-red-400 font-semibold">Warning: This action cannot be undone!</p>
+              <p className="text-red-400 font-semibold">⚠️ Warning: This action cannot be undone!</p>
               <p className="text-gray-300 text-sm mt-2">
-                This will permanently delete all chart of accounts entries for this company.
+                This will permanently delete all chart of accounts entries for this company. 
+                Journal entries and transactions will remain, but they may lose their account references.
               </p>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowClearCoADialog(false)} className="border-white/20 text-white hover:bg-white/10">
+            <Button 
+              variant="outline" 
+              onClick={() => setShowClearCoADialog(false)} 
+              className="border-white/20 text-white hover:bg-white/10"
+            >
               Cancel
             </Button>
             <Button 
               onClick={() => {
                 if (selectedCompany) {
-                  clearCoAMutation.mutate({ companyId: selectedCompany.id });
+                  clearCoAMutation.mutate(
+                    { companyId: selectedCompany.id },
+                    {
+                      onSuccess: () => {
+                        toast.success("Chart of accounts cleared successfully");
+                        refetchCompanies();
+                        setShowClearCoADialog(false);
+                        setSelectedCompany(null);
+                      },
+                      onError: (error) => {
+                        toast.error(error.message);
+                      },
+                    }
+                  );
                 }
               }}
               className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600"

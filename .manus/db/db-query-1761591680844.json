@@ -1,0 +1,16 @@
+{
+  "query": "SELECT id, email, companyId, role FROM users WHERE email = 'gihad.hussain@yahoo.com';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute SELECT id, email, companyId, role FROM users WHERE email = 'gihad.hussain@yahoo.com';",
+  "rows": [
+    {
+      "id": "1080006",
+      "email": "gihad.hussain@yahoo.com",
+      "companyId": "60001",
+      "role": "client"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tcompanyId\trole\n1080006\tgihad.hussain@yahoo.com\t60001\tclient\n",
+  "stderr": "",
+  "execution_time_ms": 72
+}

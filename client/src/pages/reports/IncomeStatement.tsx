@@ -13,8 +13,19 @@ export default function IncomeStatement() {
   const [startDate, setStartDate] = useState(new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0]);
   const [endDate, setEndDate] = useState(new Date().toISOString().split("T")[0]);
 
-  const { data: incomeStatement } = trpc.reports.incomeStatement.useQuery({ startDate, endDate });
-  const { data: company } = trpc.company.getMy.useQuery();
+  const { data: incomeStatement, isLoading: incomeStatementLoading, error: incomeStatementError } = trpc.reports.incomeStatement.useQuery({ startDate, endDate });
+  const { data: company, isLoading: companyLoading, error: companyError } = trpc.company.getMy.useQuery();
+  
+  if (incomeStatementError || companyError) {
+    return (
+      <div className="container mx-auto py-8">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <h2 className="text-red-800 font-bold">Error Loading Report</h2>
+          <p className="text-red-600 mt-2">{incomeStatementError?.message || companyError?.message}</p>
+        </div>
+      </div>
+    );
+  }
 
   const handlePrint = () => {
     window.print();
@@ -26,68 +37,7 @@ export default function IncomeStatement() {
   };
 
   const grossProfit = (incomeStatement?.totalRevenue || 0) - (incomeStatement?.totalCostOfSales || 0);
-  
-  // Classify expenses by type
-  const classifyExpenses = () => {
-    const classified = {
-      operating: [],
-      administrative: [],
-      selling: [],
-      financial: [],
-      other: []
-    };
-
-    if (incomeStatement?.expenses) {
-      incomeStatement.expenses.forEach((expense: any) => {
-        const accountType = expense.accountType?.toLowerCase() || '';
-        
-        if (accountType.includes('operating') || accountType.includes('salaries') || accountType.includes('utilities')) {
-          classified.operating.push(expense);
-        } else if (accountType.includes('administrative') || accountType.includes('office') || accountType.includes('general')) {
-          classified.administrative.push(expense);
-        } else if (accountType.includes('selling') || accountType.includes('marketing') || accountType.includes('advertising')) {
-          classified.selling.push(expense);
-        } else if (accountType.includes('financial') || accountType.includes('interest') || accountType.includes('finance')) {
-          classified.financial.push(expense);
-        } else {
-          classified.other.push(expense);
-        }
-      });
-    }
-
-    return classified;
-  };
-
-  const classifiedExpenses = classifyExpenses();
-  const totalOperating = classifiedExpenses.operating.reduce((sum: number, e: any) => sum + e.amount, 0);
-  const totalAdministrative = classifiedExpenses.administrative.reduce((sum: number, e: any) => sum + e.amount, 0);
-  const totalSelling = classifiedExpenses.selling.reduce((sum: number, e: any) => sum + e.amount, 0);
-  const totalFinancial = classifiedExpenses.financial.reduce((sum: number, e: any) => sum + e.amount, 0);
-  const totalOther = classifiedExpenses.other.reduce((sum: number, e: any) => sum + e.amount, 0);
-  const totalExpenses = totalOperating + totalAdministrative + totalSelling + totalFinancial + totalOther;
-  const netProfit = grossProfit - totalExpenses;
-
-  const renderExpenseCategory = (title: string, expenses: any[], subtotal: number) => {
-    if (expenses.length === 0) return null;
-    
-    return (
-      <>
-        <div className="font-bold bg-gray-100 px-2 py-1 mt-4">{title}</div>
-        {expenses.map((account: any) => (
-          <div key={account.accountId} className="grid grid-cols-12 px-2">
-            <div className="col-span-8 pl-4">{account.accountName}</div>
-            <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-          </div>
-        ))}
-        <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1 mb-2">
-          <div className="col-span-8 pl-4">Subtotal {title}</div>
-          <div className="col-span-4 text-right border-b border-gray-400 pb-1">
-            {subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </div>
-        </div>
-      </>
-    );
-  };
+  const netProfit = grossProfit - (incomeStatement?.totalExpenses || 0);
 
   return (
     <div className="container mx-auto py-8">
@@ -192,18 +142,106 @@ export default function IncomeStatement() {
             </div>
           </div>
 
-          {/* Classified Operating Expenses */}
-          {renderExpenseCategory("Operating Expenses", classifiedExpenses.operating, totalOperating)}
-          {renderExpenseCategory("Administrative Expenses", classifiedExpenses.administrative, totalAdministrative)}
-          {renderExpenseCategory("Selling Expenses", classifiedExpenses.selling, totalSelling)}
-          {renderExpenseCategory("Financial Expenses", classifiedExpenses.financial, totalFinancial)}
-          {renderExpenseCategory("Other Expenses", classifiedExpenses.other, totalOther)}
+          {/* Operating Expenses Section */}
+          {incomeStatement?.operatingExpenses && incomeStatement.operatingExpenses.length > 0 && (
+            <>
+              <div className="font-bold bg-gray-100 px-2 py-1 mt-4">Operating Expenses</div>
+              {incomeStatement.operatingExpenses.map((account: any) => (
+                <div key={account.accountId} className="grid grid-cols-12 px-2">
+                  <div className="col-span-8 pl-4">{account.accountName}</div>
+                  <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+              ))}
+              <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
+                <div className="col-span-8 pl-4">Total Operating Expenses</div>
+                <div className="col-span-4 text-right">
+                  {(incomeStatement?.totalOperatingExpenses || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Administrative Expenses Section */}
+          {incomeStatement?.administrativeExpenses && incomeStatement.administrativeExpenses.length > 0 && (
+            <>
+              <div className="font-bold bg-gray-100 px-2 py-1 mt-4">Administrative Expenses</div>
+              {incomeStatement.administrativeExpenses.map((account: any) => (
+                <div key={account.accountId} className="grid grid-cols-12 px-2">
+                  <div className="col-span-8 pl-4">{account.accountName}</div>
+                  <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+              ))}
+              <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
+                <div className="col-span-8 pl-4">Total Administrative Expenses</div>
+                <div className="col-span-4 text-right">
+                  {(incomeStatement?.totalAdministrativeExpenses || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Selling Expenses Section */}
+          {incomeStatement?.sellingExpenses && incomeStatement.sellingExpenses.length > 0 && (
+            <>
+              <div className="font-bold bg-gray-100 px-2 py-1 mt-4">Selling Expenses</div>
+              {incomeStatement.sellingExpenses.map((account: any) => (
+                <div key={account.accountId} className="grid grid-cols-12 px-2">
+                  <div className="col-span-8 pl-4">{account.accountName}</div>
+                  <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+              ))}
+              <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
+                <div className="col-span-8 pl-4">Total Selling Expenses</div>
+                <div className="col-span-4 text-right">
+                  {(incomeStatement?.totalSellingExpenses || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Financial Expenses Section */}
+          {incomeStatement?.financialExpenses && incomeStatement.financialExpenses.length > 0 && (
+            <>
+              <div className="font-bold bg-gray-100 px-2 py-1 mt-4">Financial Expenses</div>
+              {incomeStatement.financialExpenses.map((account: any) => (
+                <div key={account.accountId} className="grid grid-cols-12 px-2">
+                  <div className="col-span-8 pl-4">{account.accountName}</div>
+                  <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+              ))}
+              <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
+                <div className="col-span-8 pl-4">Total Financial Expenses</div>
+                <div className="col-span-4 text-right">
+                  {(incomeStatement?.totalFinancialExpenses || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Other Expenses Section */}
+          {incomeStatement?.otherExpenses && incomeStatement.otherExpenses.length > 0 && (
+            <>
+              <div className="font-bold bg-gray-100 px-2 py-1 mt-4">Other Expenses</div>
+              {incomeStatement.otherExpenses.map((account: any) => (
+                <div key={account.accountId} className="grid grid-cols-12 px-2">
+                  <div className="col-span-8 pl-4">{account.accountName}</div>
+                  <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+              ))}
+              <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
+                <div className="col-span-8 pl-4">Total Other Expenses</div>
+                <div className="col-span-4 text-right">
+                  {(incomeStatement?.totalOtherExpenses || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+              </div>
+            </>
+          )}
 
           {/* Total Expenses */}
-          <div className="grid grid-cols-12 px-2 font-bold border-t-2 border-gray-400 pt-2 mt-2">
+          <div className="grid grid-cols-12 px-2 font-bold bg-gray-200 py-2 mt-2">
             <div className="col-span-8">Total Expenses</div>
             <div className="col-span-4 text-right border-b-2 border-gray-600 pb-1">
-              {totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              {(incomeStatement?.totalExpenses || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
           </div>
 

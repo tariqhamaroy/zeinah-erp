@@ -10,11 +10,33 @@ import { toast } from "sonner";
 import "@/styles/print.css";
 
 export default function TrialBalance() {
+  console.log('[TrialBalance] Component mounting...');
   const [startDate, setStartDate] = useState(new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0]);
   const [endDate, setEndDate] = useState(new Date().toISOString().split("T")[0]);
+  console.log('[TrialBalance] State initialized:', { startDate, endDate });
 
-  const { data: trialBalance } = trpc.reports.trialBalance.useQuery({ startDate, endDate });
-  const { data: company } = trpc.company.getMy.useQuery();
+  const { data: trialBalance, isLoading: trialBalanceLoading, error: trialBalanceError } = trpc.reports.trialBalance.useQuery({ startDate, endDate });
+  const { data: company, isLoading: companyLoading, error: companyError } = trpc.company.getMy.useQuery();
+  
+  console.log('[TrialBalance] Query states:', { 
+    trialBalanceLoading, 
+    trialBalanceError: trialBalanceError?.message,
+    companyLoading,
+    companyError: companyError?.message,
+    hasTrialBalance: !!trialBalance,
+    hasCompany: !!company
+  });
+  
+  if (trialBalanceError || companyError) {
+    return (
+      <div className="container mx-auto py-8">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <h2 className="text-red-800 font-bold">Error Loading Report</h2>
+          <p className="text-red-600 mt-2">{trialBalanceError?.message || companyError?.message}</p>
+        </div>
+      </div>
+    );
+  }
 
   const handlePrint = () => {
     window.print();
@@ -124,7 +146,7 @@ export default function TrialBalance() {
           </div>
 
           {/* Balance Check */}
-          {trialBalance?.totalDebit === trialBalance?.totalCredit ? (
+          {Math.abs((trialBalance?.totalDebit || 0) - (trialBalance?.totalCredit || 0)) < 0.01 ? (
             <div className="text-center py-3 text-green-700 font-semibold bg-green-50 rounded mt-2">
               ✓ Trial Balance is in balance
             </div>

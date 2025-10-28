@@ -1,0 +1,30 @@
+{
+  "query": "SELECT code, name, accountType FROM chartOfAccounts WHERE companyId = 60001 AND (name LIKE '%Adcb%' OR name LIKE '%Petty Cash%' OR name LIKE '%Payment Link%');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute SELECT code, name, accountType FROM chartOfAccounts WHERE companyId = 60001 AND (name LIKE '%Adcb%' OR name LIKE '%Petty Cash%' OR name LIKE '%Payment Link%');",
+  "rows": [
+    {
+      "code": "11011",
+      "name": "Adcb",
+      "accountType": "Banks and Cash"
+    },
+    {
+      "code": "11012",
+      "name": "Payment Link",
+      "accountType": "Banks and Cash"
+    },
+    {
+      "code": "11013",
+      "name": "Petty Cash",
+      "accountType": "Banks and Cash"
+    },
+    {
+      "code": "5029",
+      "name": "payment link Charges",
+      "accountType": "Bank Expenses"
+    }
+  ],
+  "messages": [],
+  "stdout": "code\tname\taccountType\n11011\tAdcb\tBanks and Cash\n11012\tPayment Link\tBanks and Cash\n11013\tPetty Cash\tBanks and Cash\n5029\tpayment link Charges\tBank Expenses\n",
+  "stderr": "",
+  "execution_time_ms": 449
+}
