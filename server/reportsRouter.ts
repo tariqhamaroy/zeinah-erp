@@ -46,9 +46,7 @@ export const reportsRouter = router({
           const totalCredit = (Number(account.openingCredit) + transactionCredit) / 100;
 
           return {
-            accountId: account.id,
-            accountCode: account.code,
-            accountName: account.name,
+            ...account,
             debit: totalDebit,
             credit: totalCredit,
           };
