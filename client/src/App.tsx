@@ -15,12 +15,19 @@ import Documents from "./pages/Documents";
 import Reports from "./pages/Reports";
 import ZeinahFinancialReports from "./pages/ZeinahFinancialReports";
 import ZeinahAdvancedReports from "./pages/ZeinahAdvancedReports";
+import ZeinahTaxCompliance from "./pages/ZeinahTaxCompliance";
+import ZeinahProcurement from "./pages/ZeinahProcurement";
+import Login from "./pages/Login";
+import ZeinahInventory from "./pages/ZeinahInventory";
+import ZeinahPayroll from "./pages/ZeinahPayroll";
+import ZeinahAdminDashboard from "./pages/ZeinahAdminDashboard";
 
 function Router() {
   return (
     <Switch>
       {/* Public routes */}
       <Route path="/" component={ZeinahHome} />
+      <Route path="/login" component={Login} />
       <Route path="/register" component={CompanyRegistration} />
       
       {/* Client routes */}
@@ -32,6 +39,11 @@ function Router() {
       <Route path="/reports" component={ZeinahFinancialReports} />
       <Route path="/financial-reports" component={ZeinahFinancialReports} />
       <Route path="/advanced-reports" component={ZeinahAdvancedReports} />
+      <Route path="/tax-compliance" component={ZeinahTaxCompliance} />
+      <Route path="/procurement" component={ZeinahProcurement} />
+      <Route path="/inventory" component={ZeinahInventory} />
+      <Route path="/payroll" component={ZeinahPayroll} />
+      <Route path="/admin-dashboard" component={ZeinahAdminDashboard} />
       
       {/* Admin routes */}
       <Route path="/admin" component={AdminDashboard} />
