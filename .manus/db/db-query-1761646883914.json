@@ -1,0 +1,16 @@
+{
+  "query": "SELECT id, email, password, role FROM users WHERE email = 'admin@zeinah.ae';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute SELECT id, email, password, role FROM users WHERE email = 'admin@zeinah.ae';",
+  "rows": [
+    {
+      "id": "2370001",
+      "email": "admin@zeinah.ae",
+      "password": "$2b$10$a7AJ8L32UX.68GwrK7d/5e0JR2mhPcaI2sTObGo7YFXNNtFv1J1VS",
+      "role": "admin"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tpassword\trole\n2370001\tadmin@zeinah.ae\t$2b$10$a7AJ8L32UX.68GwrK7d/5e0JR2mhPcaI2sTObGo7YFXNNtFv1J1VS\tadmin\n",
+  "stderr": "",
+  "execution_time_ms": 193
+}

@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO users (openId, name, email, password, loginMethod, role, createdAt, updatedAt, lastSignedIn) VALUES ('admin-zeinah-001', 'Admin', 'admin@zeinah.ae', '$2b$10$WQ3Y2dKrQjg4rqXmoKJNbOJ5lRFrFNx29Tgrz/AmMNlBSMpo1T3VS', 'email', 'admin', NOW(), NOW(), NOW());",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute INSERT INTO users (openId, name, email, password, loginMethod, role, createdAt, updatedAt, lastSignedIn) VALUES ('admin-zeinah-001', 'Admin', 'admin@zeinah.ae', '$2b$10$WQ3Y2dKrQjg4rqXmoKJNbOJ5lRFrFNx29Tgrz/AmMNlBSMpo1T3VS', 'email', 'admin', NOW(), NOW(), NOW());",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 63
+}

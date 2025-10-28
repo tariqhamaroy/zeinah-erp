@@ -1,0 +1,16 @@
+{
+  "query": "SELECT id, email, password, LENGTH(password) as pwd_length FROM users WHERE email = 'admin@zeinah.ae';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute SELECT id, email, password, LENGTH(password) as pwd_length FROM users WHERE email = 'admin@zeinah.ae';",
+  "rows": [
+    {
+      "id": "2370001",
+      "email": "admin@zeinah.ae",
+      "password": "$2b$10$JDH9ZOyr7allFHPfu.mzF.IHv33EV9DzbJQrS297bPmIKCMGGFD0.",
+      "pwd_length": "60"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tpassword\tpwd_length\n2370001\tadmin@zeinah.ae\t$2b$10$JDH9ZOyr7allFHPfu.mzF.IHv33EV9DzbJQrS297bPmIKCMGGFD0.\t60\n",
+  "stderr": "",
+  "execution_time_ms": 203
+}

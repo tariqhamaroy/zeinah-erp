@@ -34,7 +34,9 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input, ctx }) => {
+        console.log('[LOGIN] Attempting login for:', input.email);
         const user = await db.getUserByEmail(input.email);
+        console.log('[LOGIN] User found:', !!user);
         if (!user || !user.password) {
           throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid credentials" });
         }
