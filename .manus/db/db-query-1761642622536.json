@@ -1,0 +1,17 @@
+{
+  "query": "SELECT id, email, password, role, companyId FROM users WHERE email = 'admin@afaq.local' OR email LIKE '%admin%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute SELECT id, email, password, role, companyId FROM users WHERE email = 'admin@afaq.local' OR email LIKE '%admin%';",
+  "rows": [
+    {
+      "id": "1080001",
+      "email": "admin@afaq.local",
+      "password": "admin@123456",
+      "role": "admin",
+      "companyId": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tpassword\trole\tcompanyId\n1080001\tadmin@afaq.local\tadmin@123456\tadmin\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 116
+}

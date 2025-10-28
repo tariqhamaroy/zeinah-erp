@@ -1,0 +1,38 @@
+{
+  "query": "SELECT id, email, role, companyId, password FROM users LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute SELECT id, email, role, companyId, password FROM users LIMIT 10;",
+  "rows": [
+    {
+      "id": "1050002",
+      "email": "tariqhamaroy@gmail.com",
+      "role": "admin",
+      "companyId": "NULL",
+      "password": "NULL"
+    },
+    {
+      "id": "1080001",
+      "email": "admin@afaq.local",
+      "role": "admin",
+      "companyId": "NULL",
+      "password": "$2b$10$zU2R5v6e0EbDEPEpbAOfgOjPmAFoYNZ1Hm7T9J3F3j5CscREyOJmm"
+    },
+    {
+      "id": "1080006",
+      "email": "gihad.hussain@yahoo.com",
+      "role": "client",
+      "companyId": "60001",
+      "password": "Test@123456"
+    },
+    {
+      "id": "2250001",
+      "email": "client@afaq.ae",
+      "role": "user",
+      "companyId": "60001",
+      "password": "$2b$10$YJvSt8nnrmYviiLJaxhisz6Z.7z7Z7z7z7z7z7z7z7z7z7z7z7z"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\trole\tcompanyId\tpassword\n1050002\ttariqhamaroy@gmail.com\tadmin\tNULL\tNULL\n1080001\tadmin@afaq.local\tadmin\tNULL\t$2b$10$zU2R5v6e0EbDEPEpbAOfgOjPmAFoYNZ1Hm7T9J3F3j5CscREyOJmm\n1080006\tgihad.hussain@yahoo.com\tclient\t60001\tTest@123456\n2250001\tclient@afaq.ae\tuser\t60001\t$2b$10$YJvSt8nnrmYviiLJaxhisz6Z.7z7Z7z7z7z7z7z7z7z7z7z7z7z\n",
+  "stderr": "",
+  "execution_time_ms": 881
+}
