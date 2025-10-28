@@ -4,9 +4,9 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Home from "./pages/Home";
+import ZeinahHome from "./pages/ZeinahHome";
 import CompanyRegistration from "./pages/CompanyRegistration";
-import ClientDashboard from "./pages/ClientDashboard";
+import ZeinahClientDashboard from "./pages/ZeinahClientDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ChartOfAccounts from "./pages/ChartOfAccounts";
 import JournalEntries from "./pages/JournalEntries";
@@ -18,11 +18,11 @@ function Router() {
   return (
     <Switch>
       {/* Public routes */}
-      <Route path="/" component={Home} />
+      <Route path="/" component={ZeinahHome} />
       <Route path="/register" component={CompanyRegistration} />
       
       {/* Client routes */}
-      <Route path="/dashboard" component={ClientDashboard} />
+      <Route path="/dashboard" component={ZeinahClientDashboard} />
       <Route path="/accounts" component={ChartOfAccounts} />
       <Route path="/journal-entries" component={JournalEntries} />
       <Route path="/journal-entries/new" component={CreateJournalEntry} />
