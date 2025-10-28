@@ -1,20 +1,10 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import bcrypt from "bcryptjs";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import * as db from "./db";
-import { salesInvoiceRouter, cashReceiptRouter, cashPaymentRouter } from "./transactionRouters";
-import { reportsRouter } from "./reportsRouter";
-import { vatRouter } from "./vatRouter";
-import { procurementRouter } from "./procurementRouter";
-import { inventoryRouter } from "./inventoryRouter";
-import { payrollRouter } from "./payrollRouter";
-import { advancedRouter } from "./advancedRouter";
-import { authRouter } from "./authRouter";
-import { sdk } from "./_core/sdk";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -35,8 +25,14 @@ const clientProcedure = protectedProcedure.use(({ ctx, next }) => {
 export const appRouter = router({
   system: systemRouter,
 
-  // Use the new authRouter with email/password authentication
-  auth: authRouter,
+  auth: router({
+    me: publicProcedure.query((opts) => opts.ctx.user),
+    logout: publicProcedure.mutation(({ ctx }) => {
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
+      return { success: true } as const;
+    }),
+  }),
 
   // Company Management
   company: router({
@@ -54,12 +50,9 @@ export const appRouter = router({
           legalStructure: z.string().optional(),
           financialYearStart: z.string().optional(),
           vatPeriod: z.enum(["monthly", "quarterly"]).optional(),
-          userName: z.string().min(1),
-          userEmail: z.string().email(),
-          password: z.string().min(6),
         })
       )
-      .mutation(async ({ input, ctx }) => {
+      .mutation(async ({ input }) => {
         // Check if trade license already exists
         const existing = await db.getCompanyByTradeLicense(input.tradeLicenseNo);
         if (existing) {
@@ -69,53 +62,13 @@ export const appRouter = router({
           });
         }
 
-        // Check if user email already exists
-        const existingUser = await db.getUserByEmail(input.userEmail);
-        if (existingUser) {
-          throw new TRPCError({
-            code: "CONFLICT",
-            message: "Email already registered",
-          });
-        }
-
-        // Create company
         const companyId = await db.createCompany({
-          name: input.name,
-          tradeLicenseNo: input.tradeLicenseNo,
-          taxRegistrationNo: input.taxRegistrationNo,
-          phone: input.phone,
-          email: input.email,
-          address: input.address,
-          industry: input.industry,
-          legalStructure: input.legalStructure,
-          financialYearStart: input.financialYearStart,
-          vatPeriod: input.vatPeriod,
+          ...input,
           subscriptionStatus: "pending",
           subscriptionTier: "basic",
         });
 
-        // Create user account for the company
-        const userId = await db.createUser({
-          name: input.userName,
-          email: input.userEmail,
-          password: input.password,
-          role: "client",
-          companyId: companyId,
-          isActive: 1,
-        });
-
-        // Create session for auto-login
-        const sessionToken = await sdk.createSessionToken(input.userEmail, {
-          name: input.userName,
-          expiresInMs: 365 * 24 * 60 * 60 * 1000, // 1 year
-        });
-
-        ctx.res.setHeader(
-          "Set-Cookie",
-          `${COOKIE_NAME}=${sessionToken}; ${getSessionCookieOptions(ctx.req)}`
-        );
-
-        return { companyId, userId, success: true };
+        return { companyId, success: true };
       }),
 
     // Get company details (for authenticated users)
@@ -218,39 +171,6 @@ export const appRouter = router({
 
         return { success: true };
       }),
-
-    // Admin: Change subscription tier
-    changeTier: adminProcedure
-      .input(
-        z.object({
-          companyId: z.number(),
-          tier: z.enum(["basic", "primary", "premium", "enterprise"]),
-        })
-      )
-      .mutation(async ({ input }) => {
-        await db.updateSubscriptionTier(input.companyId, input.tier);
-        return { success: true };
-      }),
-
-    // Admin: Update payment
-    updatePayment: adminProcedure
-      .input(
-        z.object({
-          companyId: z.number(),
-          amountPaid: z.number(),
-          paymentStatus: z.enum(["paid", "unpaid", "overdue", "partial"]),
-          outstandingBalance: z.number().optional(),
-        })
-      )
-      .mutation(async ({ input }) => {
-        await db.updateSubscriptionPayment(
-          input.companyId,
-          input.amountPaid,
-          input.paymentStatus,
-          input.outstandingBalance
-        );
-        return { success: true };
-      }),
   }),
 
   // Chart of Accounts Management
@@ -337,27 +257,6 @@ export const appRouter = router({
       )
       .mutation(async ({ input, ctx }) => {
         const companyId = ctx.user.companyId!;
-
-        // Check for duplicate codes in the input
-        const codes = input.accounts.map(a => a.code);
-        const duplicatesInInput = codes.filter((code, index) => codes.indexOf(code) !== index);
-        if (duplicatesInInput.length > 0) {
-          throw new TRPCError({ 
-            code: "BAD_REQUEST", 
-            message: `Duplicate account codes in file: ${duplicatesInInput.join(", ")}` 
-          });
-        }
-
-        // Check for existing codes in database
-        const existingAccounts = await db.getAccountsByCompany(companyId);
-        const existingCodes = new Set(existingAccounts.map(a => a.code));
-        const duplicatesInDb = codes.filter(code => existingCodes.has(code));
-        if (duplicatesInDb.length > 0) {
-          throw new TRPCError({ 
-            code: "CONFLICT", 
-            message: `Account codes already exist: ${duplicatesInDb.join(", ")}` 
-          });
-        }
 
         const accountsToInsert = input.accounts.map((acc) => ({
           ...acc,
@@ -555,176 +454,7 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return await db.getUsersByCompany(input.companyId);
       }),
-
-    // Admin: Create user for a company
-    create: adminProcedure
-      .input(
-        z.object({
-          name: z.string().min(1),
-          email: z.string().email(),
-          password: z.string().min(6),
-          companyId: z.number(),
-          role: z.enum(["user", "admin", "client_admin"]).default("user"),
-        })
-      )
-      .mutation(async ({ input }) => {
-        // Check if email already exists
-        const existing = await db.getUserByEmail(input.email);
-        if (existing) {
-          throw new TRPCError({ code: "CONFLICT", message: "Email already exists" });
-        }
-
-        const hashedPassword = await bcrypt.hash(input.password, 10);
-
-        const userId = await db.createUser({
-          name: input.name,
-          email: input.email,
-          password: hashedPassword,
-          companyId: input.companyId,
-          role: input.role,
-          loginMethod: "email",
-          isActive: 1,
-        });
-
-        return { success: true, userId };
-      }),
-
-    // Admin: Reset user password
-    resetPassword: adminProcedure
-      .input(
-        z.object({
-          userId: z.number(),
-          newPassword: z.string().min(6),
-        })
-      )
-      .mutation(async ({ input }) => {
-        const hashedPassword = await bcrypt.hash(input.newPassword, 10);
-        await db.updateUserPassword(input.userId, hashedPassword);
-        return { success: true };
-      }),
-
-    // Admin: Change user role
-    changeRole: adminProcedure
-      .input(
-        z.object({
-          userId: z.number(),
-          role: z.enum(["user", "admin", "client_admin"]),
-        })
-      )
-      .mutation(async ({ input }) => {
-        await db.updateUserRole(input.userId, input.role);
-        return { success: true };
-      }),
-
-    // Admin: Activate/Deactivate user
-    updateStatus: adminProcedure
-      .input(
-        z.object({
-          userId: z.number(),
-          isActive: z.number().min(0).max(1),
-        })
-      )
-      .mutation(async ({ input }) => {
-        await db.updateUserStatus(input.userId, input.isActive);
-        return { success: true };
-      }),
-
-    // Admin: Toggle user status (active/inactive)
-    toggleStatus: adminProcedure
-      .input(
-        z.object({
-          userId: z.number(),
-          status: z.enum(["active", "inactive"]),
-        })
-      )
-      .mutation(async ({ input }) => {
-        await db.updateUserStatus(input.userId, input.status === "active" ? 1 : 0);
-        return { success: true };
-      }),
   }),
-
-  // Document Processing with AI
-  document: router({
-    // Analyze document text and generate journal entry recommendation
-    analyzeAndGenerateJV: clientProcedure
-      .input(
-        z.object({
-          documentText: z.string().min(1),
-          documentUrl: z.string().optional(),
-        })
-      )
-      .mutation(async ({ ctx, input }) => {
-        const { analyzeDocument, generateJournalEntry } = await import("./aiService");
-        
-        // Step 1: Analyze the document
-        const analysis = await analyzeDocument(input.documentText);
-        
-        // Step 2: Get chart of accounts
-        const accounts = await db.getAccountsByCompany(ctx.user.companyId!);
-        
-        // Step 3: Generate journal entry recommendation
-        const recommendation = await generateJournalEntry(analysis, accounts);
-        
-        return {
-          analysis,
-          recommendation,
-          documentUrl: input.documentUrl,
-        };
-      }),
-
-    // List uploaded documents
-    list: clientProcedure
-      .input(z.object({ limit: z.number().optional().default(50) }))
-      .query(async ({ ctx, input }) => {
-        return await db.getDocuments(ctx.user.companyId!, input.limit);
-      }),
-
-    // Save document metadata after upload
-    save: clientProcedure
-      .input(
-        z.object({
-          fileName: z.string(),
-          fileUrl: z.string(),
-          fileKey: z.string(),
-          fileSize: z.number().optional(),
-          mimeType: z.string().optional(),
-          documentType: z.enum(["invoice", "receipt", "cheque", "grn", "payment_voucher", "other"]).optional(),
-          ocrResult: z.string().optional(),
-          journalEntryId: z.number().optional(),
-        })
-      )
-      .mutation(async ({ ctx, input }) => {
-        return await db.saveDocument({
-          ...input,
-          companyId: ctx.user.companyId!,
-          uploadedBy: ctx.user.id,
-        });
-      }),
-  }),
-
-  // Sales Invoices
-  salesInvoice: salesInvoiceRouter,
-
-  // Cash Receipts
-  cashReceipt: cashReceiptRouter,
-
-  // Cash Payments
-  cashPayment: cashPaymentRouter,
-
-  // Financial Reports
-  reports: reportsRouter,
-
-  // VAT & Tax Compliance
-  vat: vatRouter,
-
-  // Procurement
-  procurement: procurementRouter,
-
-  // Inventory
-  inventory: inventoryRouter,
-  payroll: payrollRouter,
-  advanced: advancedRouter,
-
 });
 
 export type AppRouter = typeof appRouter;

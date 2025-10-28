@@ -6,85 +6,28 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import CompanyRegistration from "./pages/CompanyRegistration";
-import Login from "./pages/Login";
 import ClientDashboard from "./pages/ClientDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ChartOfAccounts from "./pages/ChartOfAccounts";
 import JournalEntries from "./pages/JournalEntries";
 import CreateJournalEntry from "./pages/CreateJournalEntry";
 import Documents from "./pages/Documents";
-import Reports from "@/pages/Reports";
-import TaxCompliance from "@/pages/TaxCompliance";
-import VATReport from "@/pages/VATReport";
-import CorporateTaxReport from "./pages/CorporateTaxReport";
-import FinancialRatios from "./pages/FinancialRatios";
-import SalesInvoices from "./pages/SalesInvoices";
-import CashReceipts from "./pages/CashReceipts";
-import CashPayments from "./pages/CashPayments";
-import Procurement from "./pages/Procurement";
-import Inventory from "./pages/Inventory";
-import Payroll from "./pages/Payroll";
-import DashboardLayout from "./components/DashboardLayout";
+import Reports from "./pages/Reports";
 
 function Router() {
   return (
     <Switch>
       {/* Public routes */}
       <Route path="/" component={Home} />
-      <Route path="/login" component={Login} />
       <Route path="/register" component={CompanyRegistration} />
       
-      {/* Client routes - wrapped with DashboardLayout for tier-based navigation */}
-      <Route path="/dashboard">
-        <DashboardLayout><ClientDashboard /></DashboardLayout>
-      </Route>
-      <Route path="/accounts">
-        <DashboardLayout><ChartOfAccounts /></DashboardLayout>
-      </Route>
-      <Route path="/journal-entries" nest>
-        <Route path="/">
-          <DashboardLayout><JournalEntries /></DashboardLayout>
-        </Route>
-        <Route path="/new">
-          <DashboardLayout><CreateJournalEntry /></DashboardLayout>
-        </Route>
-      </Route>
-      <Route path="/documents">
-        <DashboardLayout><Documents /></DashboardLayout>
-      </Route>
-      <Route path="/reports">
-        <DashboardLayout><Reports /></DashboardLayout>
-      </Route>
-      <Route path="/tax-compliance">
-        <DashboardLayout><TaxCompliance /></DashboardLayout>
-      </Route>
-      <Route path="/vat-report">
-        <DashboardLayout><VATReport /></DashboardLayout>
-      </Route>
-      <Route path="/corporate-tax">
-        <DashboardLayout><CorporateTaxReport /></DashboardLayout>
-      </Route>
-      <Route path="/financial-ratios">
-        <DashboardLayout><FinancialRatios /></DashboardLayout>
-      </Route>
-      <Route path="/sales-invoices">
-        <DashboardLayout><SalesInvoices /></DashboardLayout>
-      </Route>
-      <Route path="/cash-receipts">
-        <DashboardLayout><CashReceipts /></DashboardLayout>
-      </Route>
-      <Route path="/cash-payments">
-        <DashboardLayout><CashPayments /></DashboardLayout>
-      </Route>
-      <Route path="/procurement">
-        <DashboardLayout><Procurement /></DashboardLayout>
-      </Route>
-      <Route path="/inventory">
-        <DashboardLayout><Inventory /></DashboardLayout>
-      </Route>
-      <Route path="/payroll">
-        <DashboardLayout><Payroll /></DashboardLayout>
-      </Route>
+      {/* Client routes */}
+      <Route path="/dashboard" component={ClientDashboard} />
+      <Route path="/accounts" component={ChartOfAccounts} />
+      <Route path="/journal-entries" component={JournalEntries} />
+      <Route path="/journal-entries/new" component={CreateJournalEntry} />
+      <Route path="/documents" component={Documents} />
+      <Route path="/reports" component={Reports} />
       
       {/* Admin routes */}
       <Route path="/admin" component={AdminDashboard} />
