@@ -14,11 +14,6 @@ import JournalEntries from "./pages/JournalEntries";
 import CreateJournalEntry from "./pages/CreateJournalEntry";
 import Documents from "./pages/Documents";
 import Reports from "@/pages/Reports";
-import TrialBalance from "@/pages/reports/TrialBalance";
-import IncomeStatement from "@/pages/reports/IncomeStatement";
-import BalanceSheet from "@/pages/reports/BalanceSheet";
-import CashFlow from "@/pages/reports/CashFlow";
-import EquityStatement from "@/pages/reports/EquityStatement";
 import TaxCompliance from "@/pages/TaxCompliance";
 import VATReport from "@/pages/VATReport";
 import CorporateTaxReport from "./pages/CorporateTaxReport";
@@ -57,25 +52,8 @@ function Router() {
       <Route path="/documents">
         <DashboardLayout><Documents /></DashboardLayout>
       </Route>
-      <Route path="/reports" nest>
-        <Route path="/">
-          <DashboardLayout><Reports /></DashboardLayout>
-        </Route>
-        <Route path="/trial-balance">
-          <DashboardLayout><TrialBalance /></DashboardLayout>
-        </Route>
-        <Route path="/income-statement">
-          <DashboardLayout><IncomeStatement /></DashboardLayout>
-        </Route>
-        <Route path="/balance-sheet">
-          <DashboardLayout><BalanceSheet /></DashboardLayout>
-        </Route>
-        <Route path="/cash-flow">
-          <DashboardLayout><CashFlow /></DashboardLayout>
-        </Route>
-        <Route path="/equity-statement">
-          <DashboardLayout><EquityStatement /></DashboardLayout>
-        </Route>
+      <Route path="/reports">
+        <DashboardLayout><Reports /></DashboardLayout>
       </Route>
       <Route path="/tax-compliance">
         <DashboardLayout><TaxCompliance /></DashboardLayout>
