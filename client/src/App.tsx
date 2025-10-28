@@ -13,6 +13,8 @@ import ZeinahJournalEntries from "./pages/ZeinahJournalEntries";
 import CreateJournalEntry from "./pages/CreateJournalEntry";
 import Documents from "./pages/Documents";
 import Reports from "./pages/Reports";
+import ZeinahFinancialReports from "./pages/ZeinahFinancialReports";
+import ZeinahAdvancedReports from "./pages/ZeinahAdvancedReports";
 
 function Router() {
   return (
@@ -27,7 +29,9 @@ function Router() {
       <Route path="/journal-entries" component={ZeinahJournalEntries} />
       <Route path="/journal-entries/new" component={CreateJournalEntry} />
       <Route path="/documents" component={Documents} />
-      <Route path="/reports" component={Reports} />
+      <Route path="/reports" component={ZeinahFinancialReports} />
+      <Route path="/financial-reports" component={ZeinahFinancialReports} />
+      <Route path="/advanced-reports" component={ZeinahAdvancedReports} />
       
       {/* Admin routes */}
       <Route path="/admin" component={AdminDashboard} />
