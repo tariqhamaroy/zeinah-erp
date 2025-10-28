@@ -156,14 +156,9 @@ export async function createCompany(company: InsertCompany) {
 
 export async function getCompanyById(id: number) {
   const db = await getDb();
-  if (!db) {
-    console.log('[getCompanyById] Database connection failed');
-    return undefined;
-  }
+  if (!db) return undefined;
 
-  console.log('[getCompanyById] Querying for company ID:', id, 'Type:', typeof id);
   const result = await db.select().from(companies).where(eq(companies.id, id)).limit(1);
-  console.log('[getCompanyById] Query result:', result);
   return result.length > 0 ? result[0] : undefined;
 }
 
@@ -271,13 +266,6 @@ export async function getAccountsByCategory(
     .from(chartOfAccounts)
     .where(and(eq(chartOfAccounts.companyId, companyId), eq(chartOfAccounts.category, category)))
     .orderBy(asc(chartOfAccounts.code));
-}
-
-export async function clearChartOfAccounts(companyId: number) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-
-  await db.delete(chartOfAccounts).where(eq(chartOfAccounts.companyId, companyId));
 }
 
 // ==================== JOURNAL ENTRIES ====================

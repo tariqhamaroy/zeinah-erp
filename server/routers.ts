@@ -14,7 +14,6 @@ import { inventoryRouter } from "./inventoryRouter";
 import { payrollRouter } from "./payrollRouter";
 import { advancedRouter } from "./advancedRouter";
 import { authRouter } from "./authRouter";
-
 import { sdk } from "./_core/sdk";
 
 // Admin-only procedure
@@ -138,15 +137,11 @@ export const appRouter = router({
 
     // Get current user's company
     getMy: clientProcedure.query(async ({ ctx }) => {
-      console.log('[company.getMy] User:', { id: ctx.user.id, email: ctx.user.email, companyId: ctx.user.companyId });
-      
       if (!ctx.user.companyId) {
-        console.log('[company.getMy] No companyId, returning null');
         return null;
       }
 
       const company = await db.getCompanyById(ctx.user.companyId);
-      console.log('[company.getMy] Company found:', company ? { id: company.id, name: company.name } : null);
       return company || null;
     }),
 
@@ -254,18 +249,6 @@ export const appRouter = router({
           input.paymentStatus,
           input.outstandingBalance
         );
-        return { success: true };
-      }),
-
-    // Admin: Clear chart of accounts for a company
-    clearChartOfAccounts: adminProcedure
-      .input(
-        z.object({
-          companyId: z.number(),
-        })
-      )
-      .mutation(async ({ input }) => {
-        await db.clearChartOfAccounts(input.companyId);
         return { success: true };
       }),
   }),
@@ -741,9 +724,6 @@ export const appRouter = router({
   inventory: inventoryRouter,
   payroll: payrollRouter,
   advanced: advancedRouter,
-
-  // AI Document Processing
-
 
 });
 

@@ -39,16 +39,10 @@ export function getSessionCookieOptions(
   //       ? hostname
   //       : undefined;
 
-  // Manus sandbox uses HTTPS proxy, so we always use secure cookies
-  // Check if we're behind a proxy (x-forwarded-proto header)
-  const isSecure = isSecureRequest(req);
-  
   return {
     httpOnly: true,
     path: "/",
-    // Use 'lax' for same-origin requests (frontend and backend on same domain)
-    sameSite: "lax",
-    secure: isSecure, // Use secure based on actual request protocol
-    domain: undefined, // Don't set domain to allow cookie on all subdomains
+    sameSite: "none",
+    secure: isSecureRequest(req),
   };
 }

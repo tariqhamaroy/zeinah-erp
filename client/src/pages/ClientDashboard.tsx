@@ -14,42 +14,14 @@ import {
   LogOut
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { useEffect, useRef } from "react";
 
 export default function ClientDashboard() {
-  const { user, isAuthenticated, loading, refresh } = useAuth();
-  const hasRefetched = useRef(false);
-  
-  // Auto-refetch user data if companyId is missing (fixes stale session cache)
-  // Only refetch once to avoid infinite loop
-  useEffect(() => {
-    if (isAuthenticated && user && !user.companyId && !loading && !hasRefetched.current) {
-      console.log('[ClientDashboard] CompanyId missing, refetching user data...');
-      hasRefetched.current = true;
-      refresh();
-    }
-  }, [isAuthenticated, user, loading, refresh]);
-  
-  console.log('[ClientDashboard] Render:', { user, isAuthenticated, loading });
-  console.log('[ClientDashboard] User companyId:', user?.companyId, 'Type:', typeof user?.companyId);
+  const { user, isAuthenticated, loading } = useAuth();
   const [, setLocation] = useLocation();
 
-  const { data: company, isLoading: companyLoading, error: companyError } = trpc.company.getMy.useQuery(undefined, {
+  const { data: company, isLoading: companyLoading } = trpc.company.getMy.useQuery(undefined, {
     enabled: isAuthenticated && !!user?.companyId,
-    retry: false,
   });
-  
-  // Log company query results
-  useEffect(() => {
-    if (companyError) {
-      console.error('[ClientDashboard] Company query error:', companyError);
-    }
-    if (company) {
-      console.log('[ClientDashboard] Company loaded:', company);
-    }
-  }, [company, companyError]);
-  
-  console.log('[ClientDashboard] Company query state:', { companyLoading, companyError, hasCompanyId: !!user?.companyId });
 
   const { data: accounts } = trpc.chartOfAccounts.list.useQuery(undefined, {
     enabled: isAuthenticated && !!user?.companyId,
@@ -61,13 +33,11 @@ export default function ClientDashboard() {
   );
 
   if (!loading && !isAuthenticated) {
-    console.log('[ClientDashboard] Not authenticated, redirecting to login');
     window.location.href = "/login";
     return null;
   }
 
   if (!loading && isAuthenticated && !user?.companyId) {
-    console.log('[ClientDashboard] No company linked for user:', user);
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <Card className="w-full max-w-md">
@@ -88,7 +58,6 @@ export default function ClientDashboard() {
   }
 
   if (loading || companyLoading) {
-    console.log('[ClientDashboard] Loading...', { loading, companyLoading, companyError });
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">

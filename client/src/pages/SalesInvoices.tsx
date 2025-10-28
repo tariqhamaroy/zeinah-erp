@@ -11,7 +11,16 @@ import { toast } from "sonner";
 export default function SalesInvoices() {
   const [showForm, setShowForm] = useState(false);
   const { data: invoices, refetch } = trpc.salesInvoice.list.useQuery();
-  const createInvoice = trpc.salesInvoice.create.useMutation();
+  const createInvoice = trpc.salesInvoice.create.useMutation({
+    onSuccess: () => {
+      toast.success("Sales invoice created successfully!");
+      setShowForm(false);
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
   const [formData, setFormData] = useState({
     invoiceDate: new Date().toISOString().split("T")[0],
@@ -54,16 +63,7 @@ export default function SalesInvoices() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    createInvoice.mutate(formData, {
-      onSuccess: () => {
-        toast.success("Sales invoice created successfully!");
-        setShowForm(false);
-        refetch();
-      },
-      onError: (error) => {
-        toast.error(error.message);
-      },
-    });
+    createInvoice.mutate(formData);
   };
 
   return (

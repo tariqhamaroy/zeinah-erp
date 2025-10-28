@@ -15,11 +15,14 @@ export function useAuth(options?: UseAuthOptions) {
 
   const meQuery = trpc.auth.me.useQuery(undefined, {
     retry: false,
-    refetchOnWindowFocus: true, // Enable refetch to pick up database changes
-    refetchInterval: false,
+    refetchOnWindowFocus: false,
   });
 
-  const logoutMutation = trpc.auth.logout.useMutation();
+  const logoutMutation = trpc.auth.logout.useMutation({
+    onSuccess: () => {
+      utils.auth.me.setData(undefined, null);
+    },
+  });
 
   const logout = useCallback(async () => {
     try {

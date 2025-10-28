@@ -18,8 +18,24 @@ export default function Documents() {
   const [aiResult, setAiResult] = useState<any>(null);
 
   const { data: documents, refetch } = trpc.document.list.useQuery({ limit: 50 });
-  const saveDocument = trpc.document.save.useMutation();
-  const analyzeDocument = trpc.document.analyzeAndGenerateJV.useMutation();
+  const saveDocument = trpc.document.save.useMutation({
+    onSuccess: () => {
+      toast.success("Document saved successfully!");
+      refetch();
+    },
+  });
+
+  const analyzeDocument = trpc.document.analyzeAndGenerateJV.useMutation({
+    onSuccess: (data) => {
+      setAiResult(data);
+      setAnalyzing(false);
+      toast.success("Document analyzed successfully!");
+    },
+    onError: (error) => {
+      setAnalyzing(false);
+      toast.error(error.message);
+    },
+  });
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -38,23 +54,10 @@ export default function Documents() {
     }
 
     setAnalyzing(true);
-    analyzeDocument.mutate(
-      {
-        documentText,
-        documentUrl: selectedFile?.name,
-      },
-      {
-        onSuccess: (data) => {
-          setAiResult(data);
-          setAnalyzing(false);
-          toast.success("Document analyzed successfully!");
-        },
-        onError: (error) => {
-          setAnalyzing(false);
-          toast.error(error.message);
-        },
-      }
-    );
+    analyzeDocument.mutate({
+      documentText,
+      documentUrl: selectedFile?.name,
+    });
   };
 
   const handleUpload = async () => {
@@ -70,28 +73,21 @@ export default function Documents() {
       const fileUrl = `https://storage.example.com/${selectedFile.name}`;
       const fileKey = `documents/${Date.now()}-${selectedFile.name}`;
 
-      await saveDocument.mutateAsync(
-        {
-          fileName: selectedFile.name,
-          fileUrl,
-          fileKey,
-          fileSize: selectedFile.size,
-          mimeType: selectedFile.type,
-          documentType,
-          ocrResult: documentText,
-          journalEntryId: aiResult?.recommendation?.entryId,
-        },
-        {
-          onSuccess: () => {
-            toast.success("Document saved successfully!");
-            refetch();
-            setSelectedFile(null);
-            setDocumentText("");
-            setAiResult(null);
-            setUploading(false);
-          },
-        }
-      );
+      await saveDocument.mutateAsync({
+        fileName: selectedFile.name,
+        fileUrl,
+        fileKey,
+        fileSize: selectedFile.size,
+        mimeType: selectedFile.type,
+        documentType,
+        ocrResult: documentText,
+        journalEntryId: aiResult?.recommendation?.entryId,
+      });
+
+      setSelectedFile(null);
+      setDocumentText("");
+      setAiResult(null);
+      setUploading(false);
     } catch (error) {
       setUploading(false);
       toast.error("Upload failed");

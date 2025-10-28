@@ -1,9 +1,0 @@
-{
-  "query": "INSERT INTO users (openId, name, email, password, loginMethod, role, isActive, createdAt, updatedAt) \nVALUES ('admin-system', 'System Administrator', 'admin@afaq.local', '$2b$10$rQJ5YvL8qVZ9xK9xK9xK9.N9xK9xK9xK9xK9xK9xK9xK9xK9xK9xK', 'local', 'admin', 1, NOW(), NOW());",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute INSERT INTO users (openId, name, email, password, loginMethod, role, isActive, createdAt, updatedAt) \nVALUES ('admin-system', 'System Administrator', 'admin@afaq.local', '$2b$10$rQJ5YvL8qVZ9xK9xK9xK9.N9xK9xK9xK9xK9xK9xK9xK9xK9xK9xK', 'local', 'admin', 1, NOW(), NOW());",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 512
-}

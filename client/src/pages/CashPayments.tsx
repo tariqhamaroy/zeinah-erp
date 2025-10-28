@@ -13,7 +13,27 @@ export default function CashPayments() {
   const [showForm, setShowForm] = useState(false);
   const { data: payments, refetch } = trpc.cashPayment.list.useQuery();
   const { data: accounts } = trpc.chartOfAccounts.list.useQuery();
-  const createPayment = trpc.cashPayment.create.useMutation();
+  const createPayment = trpc.cashPayment.create.useMutation({
+    onSuccess: () => {
+      toast.success("Cash payment created successfully!");
+      setShowForm(false);
+      refetch();
+      setFormData({
+        paymentDate: new Date().toISOString().split("T")[0],
+        paidTo: "",
+        amount: 0,
+        paymentMethod: "cash",
+        referenceNumber: "",
+        accountId: 0,
+        expenseAccountId: 0,
+        description: "",
+        notes: "",
+      });
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
   const [formData, setFormData] = useState({
     paymentDate: new Date().toISOString().split("T")[0],
@@ -33,27 +53,7 @@ export default function CashPayments() {
       toast.error("Please select both cash and expense accounts");
       return;
     }
-    createPayment.mutate(formData, {
-      onSuccess: () => {
-        toast.success("Cash payment created successfully!");
-        setShowForm(false);
-        refetch();
-        setFormData({
-          paymentDate: new Date().toISOString().split("T")[0],
-          paidTo: "",
-          amount: 0,
-          paymentMethod: "cash",
-          referenceNumber: "",
-          accountId: 0,
-          expenseAccountId: 0,
-          description: "",
-          notes: "",
-        });
-      },
-      onError: (error) => {
-        toast.error(error.message);
-      },
-    });
+    createPayment.mutate(formData);
   };
 
   const cashAccounts = accounts?.filter((a: any) => a.category === "asset") || [];

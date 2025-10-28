@@ -11,19 +11,8 @@ import "@/styles/print.css";
 
 export default function BalanceSheet() {
   const [asOfDate, setAsOfDate] = useState(new Date().toISOString().split("T")[0]);
-  const { data: balanceSheet, isLoading: balanceSheetLoading, error: balanceSheetError } = trpc.reports.balanceSheet.useQuery({ asOfDate });
-  const { data: company, isLoading: companyLoading, error: companyError } = trpc.company.getMy.useQuery();
-  
-  if (balanceSheetError || companyError) {
-    return (
-      <div className="container mx-auto py-8">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <h2 className="text-red-800 font-bold">Error Loading Report</h2>
-          <p className="text-red-600 mt-2">{balanceSheetError?.message || companyError?.message}</p>
-        </div>
-      </div>
-    );
-  }
+  const { data: balanceSheet } = trpc.reports.balanceSheet.useQuery({ asOfDate });
+  const { data: company } = trpc.company.getMy.useQuery();
 
   const handlePrint = () => {
     window.print();
@@ -90,54 +79,12 @@ export default function BalanceSheet() {
           <div className="space-y-1 text-sm font-mono">
             <div className="font-bold bg-purple-100 px-2 py-1 text-lg">ASSETS</div>
             
-            {/* Current Assets */}
-            <div className="font-semibold bg-gray-50 px-2 py-1 mt-2">Current Assets</div>
-            {balanceSheet?.currentAssets?.map((account: any) => (
+            {balanceSheet?.assets?.map((account: any) => (
               <div key={account.accountId} className="grid grid-cols-12 px-2">
                 <div className="col-span-8 pl-2">{account.accountName}</div>
                 <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
               </div>
             ))}
-            <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
-              <div className="col-span-8 pl-2">Total Current Assets</div>
-              <div className="col-span-4 text-right border-b border-gray-400 pb-1">
-                {(balanceSheet?.totalCurrentAssets || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </div>
-            </div>
-
-            {/* Fixed Assets */}
-            <div className="font-semibold bg-gray-50 px-2 py-1 mt-3">Fixed Assets</div>
-            {balanceSheet?.fixedAssets?.map((account: any) => (
-              <div key={account.accountId} className="grid grid-cols-12 px-2">
-                <div className="col-span-8 pl-2">{account.accountName}</div>
-                <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-              </div>
-            ))}
-            <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
-              <div className="col-span-8 pl-2">Total Fixed Assets</div>
-              <div className="col-span-4 text-right border-b border-gray-400 pb-1">
-                {(balanceSheet?.totalFixedAssets || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </div>
-            </div>
-
-            {/* Other Assets */}
-            {balanceSheet?.otherAssets && balanceSheet.otherAssets.length > 0 && (
-              <>
-                <div className="font-semibold bg-gray-50 px-2 py-1 mt-3">Other Assets</div>
-                {balanceSheet.otherAssets.map((account: any) => (
-                  <div key={account.accountId} className="grid grid-cols-12 px-2">
-                    <div className="col-span-8 pl-2">{account.accountName}</div>
-                    <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                  </div>
-                ))}
-                <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
-                  <div className="col-span-8 pl-2">Total Other Assets</div>
-                  <div className="col-span-4 text-right border-b border-gray-400 pb-1">
-                    {(balanceSheet?.totalOtherAssets || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </div>
-                </div>
-              </>
-            )}
             
             <div className="grid grid-cols-12 px-2 font-bold bg-purple-50 py-2 mt-2 border-t-2 border-purple-300">
               <div className="col-span-8">Total Assets</div>
@@ -151,43 +98,17 @@ export default function BalanceSheet() {
           <div className="space-y-1 text-sm font-mono">
             <div className="font-bold bg-indigo-100 px-2 py-1 text-lg">LIABILITIES & EQUITY</div>
             
-            {/* Current Liabilities */}
-            <div className="font-semibold bg-gray-50 px-2 py-1 mt-2">Current Liabilities</div>
-            {balanceSheet?.currentLiabilities?.map((account: any) => (
+            {/* Liabilities Section */}
+            <div className="font-semibold bg-gray-50 px-2 py-1 mt-2">Liabilities</div>
+            {balanceSheet?.liabilities?.map((account: any) => (
               <div key={account.accountId} className="grid grid-cols-12 px-2">
                 <div className="col-span-8 pl-2">{account.accountName}</div>
                 <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
               </div>
             ))}
             <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
-              <div className="col-span-8 pl-2">Total Current Liabilities</div>
-              <div className="col-span-4 text-right border-b border-gray-400 pb-1">
-                {(balanceSheet?.totalCurrentLiabilities || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </div>
-            </div>
-
-            {/* Long-term Liabilities */}
-            {balanceSheet?.longTermLiabilities && balanceSheet.longTermLiabilities.length > 0 && (
-              <>
-                <div className="font-semibold bg-gray-50 px-2 py-1 mt-3">Long-term Liabilities</div>
-                {balanceSheet.longTermLiabilities.map((account: any) => (
-                  <div key={account.accountId} className="grid grid-cols-12 px-2">
-                    <div className="col-span-8 pl-2">{account.accountName}</div>
-                    <div className="col-span-4 text-right">{account.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                  </div>
-                ))}
-                <div className="grid grid-cols-12 px-2 font-semibold border-t border-gray-300 pt-1">
-                  <div className="col-span-8 pl-2">Total Long-term Liabilities</div>
-                  <div className="col-span-4 text-right border-b border-gray-400 pb-1">
-                    {(balanceSheet?.totalLongTermLiabilities || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </div>
-                </div>
-              </>
-            )}
-
-            <div className="grid grid-cols-12 px-2 font-semibold border-t-2 border-gray-400 pt-1 mt-2">
               <div className="col-span-8 pl-2">Total Liabilities</div>
-              <div className="col-span-4 text-right border-b-2 border-gray-500 pb-1">
+              <div className="col-span-4 text-right border-b border-gray-400 pb-1">
                 {(balanceSheet?.totalLiabilities || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
             </div>

@@ -29,22 +29,31 @@ export default function ChartOfAccounts() {
 
   const { data: accounts, isLoading, refetch } = trpc.chartOfAccounts.list.useQuery();
 
-  const bulkCreateMutation = trpc.chartOfAccounts.bulkCreate.useMutation();
-  const createMutation = trpc.chartOfAccounts.create.useMutation();
+  const bulkCreateMutation = trpc.chartOfAccounts.bulkCreate.useMutation({
+    onSuccess: (data) => {
+      toast.success(`Successfully imported ${data.count} accounts`);
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const createMutation = trpc.chartOfAccounts.create.useMutation({
+    onSuccess: () => {
+      toast.success("Account created successfully");
+      setIsDialogOpen(false);
+      refetch();
+      setFormData({ code: "", name: "", category: "asset", accountType: "", openingDebit: 0, openingCredit: 0 });
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    createMutation.mutate(formData, {
-      onSuccess: () => {
-        toast.success("Account created successfully");
-        setIsDialogOpen(false);
-        refetch();
-        setFormData({ code: "", name: "", category: "asset", accountType: "", openingDebit: 0, openingCredit: 0 });
-      },
-      onError: (error) => {
-        toast.error(error.message);
-      },
-    });
+    createMutation.mutate(formData);
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -121,15 +130,7 @@ export default function ChartOfAccounts() {
       }
 
       // Import accounts
-      bulkCreateMutation.mutate({ accounts }, {
-        onSuccess: (data) => {
-          toast.success(`Successfully imported ${data.count} accounts`);
-          refetch();
-        },
-        onError: (error) => {
-          toast.error(error.message);
-        },
-      });
+      bulkCreateMutation.mutate({ accounts });
     } catch (error) {
       toast.error('Failed to process imported data');
     }

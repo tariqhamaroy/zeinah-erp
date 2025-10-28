@@ -45,16 +45,6 @@ export const authRouter = router({
       return { success: true, userId };
     }),
 
-  // Test endpoint to check if user is authenticated
-  test: publicProcedure.query(async ({ ctx }) => {
-    return {
-      isAuthenticated: !!ctx.user,
-      user: ctx.user ? { id: ctx.user.id, email: ctx.user.email, role: ctx.user.role } : null,
-      hasCookie: !!ctx.req.cookies,
-      cookies: ctx.req.cookies,
-    };
-  }),
-
   // Login
   login: publicProcedure
     .input(
@@ -100,14 +90,15 @@ export const authRouter = router({
         expiresInMs: ONE_YEAR_MS,
       });
 
-      // Return JWT token instead of setting cookie
-      console.log('[auth.login] Returning JWT token to client');
+      // Set session cookie
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
 
-      // Return user data and JWT token (password excluded)
+      // Return user data (password excluded)
       const { password, ...userData } = user;
       return {
+        success: true,
         user: userData,
-        token: sessionToken, // Return JWT token to client
       };
     }),
 
@@ -159,21 +150,13 @@ export const authRouter = router({
     }
     // Return user without password
     const { password, ...userData } = ctx.user;
-    console.log('[auth.me] Returning user data:', { 
-      id: userData.id, 
-      email: userData.email, 
-      companyId: userData.companyId,
-      hasCompanyId: 'companyId' in userData,
-      allKeys: Object.keys(userData)
-    });
     return userData;
   }),
 
   // Logout
   logout: publicProcedure.mutation(async ({ ctx }) => {
-    // Clear session cookie with proper options
-    const cookieOptions = getSessionCookieOptions(ctx.req);
-    ctx.res.clearCookie(COOKIE_NAME, cookieOptions);
+    // Clear session cookie
+    ctx.res.clearCookie(COOKIE_NAME);
     return { success: true };
   }),
 });

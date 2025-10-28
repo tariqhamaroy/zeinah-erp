@@ -1,9 +1,0 @@
-{
-  "query": "UPDATE users u INNER JOIN companies c ON u.email = c.email SET u.companyId = c.id WHERE u.companyId IS NULL AND u.role != 'admin'",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3YQsjCrdZs76drQ.02f1d90aba97 --database LRdKdXPRtLKo5mZYXmWbgJ --execute UPDATE users u INNER JOIN companies c ON u.email = c.email SET u.companyId = c.id WHERE u.companyId IS NULL AND u.role != 'admin'",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 137
-}
