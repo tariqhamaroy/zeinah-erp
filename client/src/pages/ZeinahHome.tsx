@@ -84,17 +84,30 @@ export default function ZeinahHome() {
       badge: "Most Popular"
     },
     {
-      name: "Enterprise",
+      name: "Premium",
       price: "Contact",
       features: [
         "All Professional Features",
         "Procurement Management",
         "Inventory Management",
-        "Payroll Processing",
         "Bank Reconciliation",
         "Vendor Reconciliation",
         "Accounts Receivable",
-        "Dedicated Support"
+        "Advanced Analytics"
+      ],
+      highlighted: false
+    },
+    {
+      name: "Enterprise",
+      price: "Contact",
+      features: [
+        "All Premium Features",
+        "Payroll Processing",
+        "Employee Management",
+        "Advanced Reporting",
+        "Custom Integrations",
+        "Dedicated Account Manager",
+        "24/7 Priority Support"
       ],
       highlighted: false
     }
@@ -185,7 +198,7 @@ export default function ZeinahHome() {
           Choose the plan that fits your business needs
         </p>
         
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-4 gap-6">
           {plans.map((plan, idx) => (
             <div 
               key={idx}
