@@ -8,8 +8,8 @@ import ZeinahHome from "./pages/ZeinahHome";
 import CompanyRegistration from "./pages/CompanyRegistration";
 import ZeinahClientDashboard from "./pages/ZeinahClientDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
-import ChartOfAccounts from "./pages/ChartOfAccounts";
-import JournalEntries from "./pages/JournalEntries";
+import ZeinahChartOfAccounts from "./pages/ZeinahChartOfAccounts";
+import ZeinahJournalEntries from "./pages/ZeinahJournalEntries";
 import CreateJournalEntry from "./pages/CreateJournalEntry";
 import Documents from "./pages/Documents";
 import Reports from "./pages/Reports";
@@ -23,8 +23,8 @@ function Router() {
       
       {/* Client routes */}
       <Route path="/dashboard" component={ZeinahClientDashboard} />
-      <Route path="/accounts" component={ChartOfAccounts} />
-      <Route path="/journal-entries" component={JournalEntries} />
+      <Route path="/accounts" component={ZeinahChartOfAccounts} />
+      <Route path="/journal-entries" component={ZeinahJournalEntries} />
       <Route path="/journal-entries/new" component={CreateJournalEntry} />
       <Route path="/documents" component={Documents} />
       <Route path="/reports" component={Reports} />
